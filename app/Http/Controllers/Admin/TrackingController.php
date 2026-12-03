@@ -97,7 +97,7 @@ class TrackingController extends Controller
 
     public function storeEvent(Request $request, Shipment $shipment)
     {
-        $shipment->events()->create([...$this->eventData($request), 'source' => 'manual']);
+        $shipment->events()->create([...$this->eventData($request, $shipment), 'source' => 'manual']);
         Mover::refreshStatus($shipment);
 
         return back()->with('ok', 'Tracking update added.');
@@ -106,7 +106,7 @@ class TrackingController extends Controller
     public function updateEvent(Request $request, Shipment $shipment, TrackingEvent $event)
     {
         abort_unless($event->shipment_id === $shipment->id, 404);
-        $event->update($this->eventData($request));
+        $event->update($this->eventData($request, $shipment));
         Mover::refreshStatus($shipment);
 
         return back()->with('ok', 'Tracking update saved.');
@@ -123,7 +123,7 @@ class TrackingController extends Controller
 
     public function storeStop(Request $request, Shipment $shipment)
     {
-        $data = $this->stopData($request);
+        $data = $this->stopData($request, $shipment);
         $before = $request->integer('before_stop');
         $target = $before ? $shipment->stops()->whereKey($before)->first() : null;
         $position = $target ? $target->position : ((int) $shipment->stops()->max('position') + 1);
@@ -137,7 +137,7 @@ class TrackingController extends Controller
     public function updateStop(Request $request, Shipment $shipment, ShipmentStop $stop)
     {
         abort_unless($stop->shipment_id === $shipment->id, 404);
-        $stop->update($this->stopData($request));
+        $stop->update($this->stopData($request, $shipment));
 
         return back()->with('ok', 'Stop saved.');
     }
@@ -169,7 +169,8 @@ class TrackingController extends Controller
         return back()->with('ok', 'Remaining route redrawn from now.');
     }
 
-    private function eventData(Request $request): array
+    /** Times typed in admin are the recipient's local time; they are stored in UTC. */
+    private function eventData(Request $request, Shipment $shipment): array
     {
         $data = $request->validate([
             'occurred_at' => ['required', 'date'],
@@ -177,12 +178,12 @@ class TrackingController extends Controller
             'status' => ['required', Rule::in(array_keys(Shipment::STATUSES))],
             'description' => ['required', 'string', 'max:200'],
         ]);
-        $data['occurred_at'] = Carbon::parse($data['occurred_at']);
+        $data['occurred_at'] = Carbon::parse($data['occurred_at'], $shipment->recipientTimezone())->utc();
 
         return $data;
     }
 
-    private function stopData(Request $request): array
+    private function stopData(Request $request, Shipment $shipment): array
     {
         $data = $request->validate([
             'planned_at' => ['required', 'date'],
@@ -190,7 +191,7 @@ class TrackingController extends Controller
             'status' => ['required', Rule::in(array_keys(Shipment::STATUSES))],
             'description' => ['required', 'string', 'max:200'],
         ]);
-        $data['planned_at'] = Carbon::parse($data['planned_at']);
+        $data['planned_at'] = Carbon::parse($data['planned_at'], $shipment->recipientTimezone())->utc();
 
         return $data;
     }

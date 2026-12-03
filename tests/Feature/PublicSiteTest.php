@@ -178,9 +178,34 @@ class PublicSiteTest extends TestCase
         $this->get('/track/'.$s->tracking_number)->assertSee('6:30 PM')->assertSee('(GMT)');
     }
 
-    public function test_footer_has_no_branding_hint_or_address_line(): void
+    public function test_city_decides_the_time_zone_inside_split_states(): void
     {
-        $this->get('/')->assertOk()->assertDontSee('Add your links in Branding settings')->assertDontSee('footer-note', false);
+        $tz = fn ($st, $city) => \App\Support\Timezones::for('US', $st, $city);
+        $this->assertSame('America/Denver', $tz('TX', 'El Paso'));
+        $this->assertSame('America/Chicago', $tz('TX', 'Dallas'));
+        $this->assertSame('America/Chicago', $tz('FL', 'Pensacola'));
+        $this->assertSame('America/New_York', $tz('FL', 'Miami'));
+        $this->assertSame('America/Chicago', $tz('MO', 'Saint Louis'));
+        $this->assertSame('America/Chicago', $tz('MO', 'St. Louis'));
+        $this->assertSame('America/Boise', $tz('ID', 'Boise'));
+        $this->assertSame('America/Chicago', $tz('TX', 'Portland'));       // not Portland, Oregon
+        $this->assertSame('America/Los_Angeles', $tz('OR', 'Portland'));
+        $this->assertSame('America/Vancouver', \App\Support\Timezones::for('CA', 'BC', 'Vancouver'));
+        $this->assertSame('America/Manaus', \App\Support\Timezones::for('BR', 'AM', 'Manaus'));
+        $this->assertSame('Asia/Vladivostok', \App\Support\Timezones::for('RU', null, 'Vladivostok'));
+    }
+
+    public function test_footer_shows_no_contact_details_or_hints(): void
+    {
+        \App\Models\Setting::put(['brand_phone' => '404 555 0100', 'brand_email' => 'help@yourcourier.example']);
+        $html = $this->get('/')->assertOk()->getContent();
+        preg_match('~<footer.*</footer>~s', $html, $m);
+        $this->assertStringNotContainsString('404 555 0100', $m[0]);
+        $this->assertStringNotContainsString('help@yourcourier.example', $m[0]);
+        $this->assertStringNotContainsString('Add your links in Branding settings', $html);
+        $this->assertStringNotContainsString('Pay at Drop-Off', $html);
+        $this->assertStringContainsString('Simple Bank Transfer Payment', $html);
+        $this->assertStringContainsString('What time zone do the tracking times use?', $html);
     }
 
     public function test_unknown_pages_show_the_styled_not_found_page(): void

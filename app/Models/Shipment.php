@@ -116,7 +116,7 @@ class Shipment extends Model
     /** The recipient's local time zone, e.g. America/Chicago. */
     public function recipientTimezone(): string
     {
-        return \App\Support\Timezones::for($this->receiver_country, $this->receiver_state);
+        return \App\Support\Timezones::for($this->receiver_country, $this->receiver_state, $this->receiver_city);
     }
 
     /** A stored (UTC) moment shown on the recipient's clock. */

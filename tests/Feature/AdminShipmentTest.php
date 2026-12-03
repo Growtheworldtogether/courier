@@ -220,6 +220,18 @@ class AdminShipmentTest extends TestCase
         $this->post('/admin/settings/branding', $base + ['brand_dropoffs' => "1 Main St, Atlanta, GA\n5 Oak Ave, Austin, TX 78701\n9 Pine Rd, Denver, CO"])->assertSessionDoesntHaveErrors('brand_dropoffs');
     }
 
+    public function test_admin_event_times_are_entered_and_shown_in_the_recipient_time_zone(): void
+    {
+        $s = $this->create(['receiver_country' => 'US', 'receiver_state' => 'TX', 'receiver_city' => 'Dallas']);
+        $this->post("/admin/shipments/{$s->tracking_number}/events", [
+            'occurred_at' => '2026-01-15T12:30', 'location' => 'Dallas, TX, US', 'status' => 'in_transit', 'description' => 'Arrived at facility',
+        ])->assertRedirect();
+        $e = $s->events()->where('description', 'Arrived at facility')->firstOrFail();
+        $this->assertSame('2026-01-15 18:30', $e->occurred_at->utc()->format('Y-m-d H:i'));   // Dallas is UTC-6 in January
+        $this->get("/admin/shipments/{$s->tracking_number}")->assertOk()->assertSee('12:30 pm')->assertSee('recipient time, ');
+        $this->get('/track/'.$s->tracking_number)->assertSee('12:30 PM');
+    }
+
     public function test_branding_prefix_logo_and_payment_settings(): void
     {
         Storage::fake('public');

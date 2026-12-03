@@ -2,7 +2,10 @@
 @section('title', $s->prettyNumber())
 @php
     $nextStop = $s->stops->first(fn ($st) => ! $st->reached_at);
-    $dt = fn ($d) => $d?->format('Y-m-d\TH:i');
+    $tz = $s->recipientTimezone();
+    $tzNote = 'recipient time, '.now($tz)->format('T');
+    $lt = fn ($d) => $s->localTime($d);
+    $dt = fn ($d) => $lt($d)?->format('Y-m-d\TH:i');
     $statusSelect = function (string $name, ?string $value) use ($statuses) {
         $html = '<select class="input input-sm" name="'.$name.'" required>';
         foreach ($statuses as $k => $v) {
@@ -33,7 +36,7 @@
     <dl class="facts" style="margin: 0">
         <div><dt>Weight</dt><dd>{{ rtrim(rtrim(number_format($s->weight_lb, 2), '0'), '.') }} lbs · {{ $s->pieces }} {{ Str::plural('piece', $s->pieces) }}</dd></div>
         <div><dt>Ship date</dt><dd>{{ $s->ship_date->format('M j, Y') }}</dd></div>
-        <div><dt>Expected delivery</dt><dd>{{ optional($s->stops->last()?->planned_at)->format('M j, g:i a') ?? '—' }}</dd></div>
+        <div><dt>Expected delivery</dt><dd>{{ $lt($s->stops->last()?->planned_at)?->format('M j, g:i a') ?? '—' }}</dd></div>
         <div><dt>Shipping charge</dt><dd class="money">${{ number_format((float) $s->shipping_charge, 2) }}</dd></div>
     </dl>
     <div class="addr">
@@ -80,7 +83,7 @@
                     <form class="edit-form" method="post" action="{{ route('admin.shipments.events.store', $s) }}">
                         @csrf
                         <div class="cols cols-2">
-                            <div class="field"><label>Date and time (UTC)</label><input class="input input-sm" type="datetime-local" name="occurred_at" value="{{ $dt(now()) }}" required></div>
+                            <div class="field"><label>Date and time ({{ $tzNote }})</label><input class="input input-sm" type="datetime-local" name="occurred_at" value="{{ $dt(now()) }}" required></div>
                             <div class="field"><label>Status</label>{!! $statusSelect('status', $s->isHeld() ? 'on_hold' : $s->status) !!}</div>
                         </div>
                         <div class="field"><label>Location</label><input class="input input-sm" name="location" maxlength="120" placeholder="e.g. Atlanta, GA, US"></div>
@@ -99,7 +102,7 @@
                             <div class="tl-row">
                                 <div>
                                     <div class="tl-desc">{{ $e->description }}</div>
-                                    <div class="tl-meta">{{ $e->occurred_at->format('D, M j, Y · g:i a') }}@if ($e->location) · {{ $e->location }}@endif</div>
+                                    <div class="tl-meta">{{ $lt($e->occurred_at)->format('D, M j, Y · g:i a') }}@if ($e->location) · {{ $e->location }}@endif</div>
                                 </div>
                                 <div class="tl-tools">
                                     <span class="src">{{ ['route' => 'route', 'manual' => 'manual', 'hold' => 'hold'][$e->source] ?? $e->source }}</span>
@@ -110,7 +113,7 @@
                                 <form class="edit-form" method="post" action="{{ route('admin.shipments.events.update', [$s, $e]) }}">
                                     @csrf @method('put')
                                     <div class="cols cols-2">
-                                        <div class="field"><label>Date and time</label><input class="input input-sm" type="datetime-local" name="occurred_at" value="{{ $dt($e->occurred_at) }}" required></div>
+                                        <div class="field"><label>Date and time ({{ $tzNote }})</label><input class="input input-sm" type="datetime-local" name="occurred_at" value="{{ $dt($e->occurred_at) }}" required></div>
                                         <div class="field"><label>Status</label>{!! $statusSelect('status', $e->status) !!}</div>
                                     </div>
                                     <div class="field"><label>Location</label><input class="input input-sm" name="location" maxlength="120" value="{{ $e->location }}"></div>
@@ -146,14 +149,14 @@
                             <span class="tick"></span>
                             <div>
                                 <div class="r-desc">{{ $st->description }}</div>
-                                <div class="small muted">{{ $st->location }} · {{ $st->reached_at ? 'reached '.$st->reached_at->format('M j, g:i a') : 'planned '.$st->planned_at->format('M j, g:i a') }}</div>
+                                <div class="small muted">{{ $st->location }} · {{ $st->reached_at ? 'reached '.$lt($st->reached_at)->format('M j, g:i a') : 'planned '.$lt($st->planned_at)->format('M j, g:i a') }}</div>
                                 @unless ($st->reached_at)
                                 <details class="edit">
                                     <summary>Edit stop</summary>
                                     <form class="edit-form" method="post" action="{{ route('admin.shipments.stops.update', [$s, $st]) }}">
                                         @csrf @method('put')
                                         <div class="cols cols-2">
-                                            <div class="field"><label>Planned time</label><input class="input input-sm" type="datetime-local" name="planned_at" value="{{ $dt($st->planned_at) }}" required></div>
+                                            <div class="field"><label>Planned time ({{ $tzNote }})</label><input class="input input-sm" type="datetime-local" name="planned_at" value="{{ $dt($st->planned_at) }}" required></div>
                                             <div class="field"><label>Status</label>{!! $statusSelect('status', $st->status) !!}</div>
                                         </div>
                                         <div class="field"><label>Location</label><input class="input input-sm" name="location" maxlength="120" value="{{ $st->location }}" required></div>
@@ -177,7 +180,7 @@
                     <form class="edit-form" method="post" action="{{ route('admin.shipments.stops.store', $s) }}">
                         @csrf
                         <div class="cols cols-2">
-                            <div class="field"><label>Planned time</label><input class="input input-sm" type="datetime-local" name="planned_at" value="{{ $dt(now()->addHours(2)) }}" required></div>
+                            <div class="field"><label>Planned time ({{ $tzNote }})</label><input class="input input-sm" type="datetime-local" name="planned_at" value="{{ $dt(now()->addHours(2)) }}" required></div>
                             <div class="field"><label>Status</label>{!! $statusSelect('status', 'in_transit') !!}</div>
                         </div>
                         <div class="field"><label>Location</label><input class="input input-sm" name="location" maxlength="120" required></div>
@@ -207,7 +210,7 @@
                 @if ($s->isRequest() || $s->status === 'cancelled')
                     <p class="muted" style="margin: 0">{{ $s->isRequest() ? 'Starts once you confirm the request.' : 'This request was declined.' }}</p>
                 @elseif ($s->delivered_at)
-                    <p style="margin: 0"><strong>Delivered</strong> {{ $s->delivered_at->format('M j, Y g:i a') }}.</p>
+                    <p style="margin: 0"><strong>Delivered</strong> {{ $lt($s->delivered_at)->format('M j, Y g:i a') }}.</p>
                 @else
                     <form class="toggle" method="post" action="{{ route('admin.shipments.auto', $s) }}">
                         @csrf
@@ -224,7 +227,7 @@
                     <div style="border-top: 1px solid var(--line); margin: 14px -18px 14px"></div>
                     <div class="small muted" style="margin-bottom: 8px">Next stop</div>
                     @if ($nextStop)
-                        <div style="margin-bottom: 12px"><strong>{{ $nextStop->description }}</strong><br><span class="small muted">{{ $nextStop->location }} · planned {{ $nextStop->planned_at->format('M j, g:i a') }}</span></div>
+                        <div style="margin-bottom: 12px"><strong>{{ $nextStop->description }}</strong><br><span class="small muted">{{ $nextStop->location }} · planned {{ $lt($nextStop->planned_at)->format('M j, g:i a') }}</span></div>
                         <form method="post" action="{{ route('admin.shipments.advance', $s) }}">
                             @csrf
                             <button class="btn btn-primary" type="submit" @disabled($s->isHeld())>Move to next stop now</button>
@@ -240,7 +243,7 @@
         @if ($s->isHeld())
             <div class="hold-box">
                 <h2><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Stopped: {{ $s->hold_reason }}</h2>
-                <div class="small" style="margin-top: 2px">Since {{ $s->held_at->format('M j, Y g:i a') }} ({{ $s->held_at->diffForHumans(short: true) }})</div>
+                <div class="small" style="margin-top: 2px">Since {{ $lt($s->held_at)->format('M j, Y g:i a') }} ({{ $s->held_at->diffForHumans(short: true) }})</div>
                 @if ($s->hold_instructions)<p><strong>Customer is told:</strong> {{ $s->hold_instructions }}</p>@endif
                 <form method="post" action="{{ route('admin.shipments.resume', $s) }}" style="margin-top: 14px">
                     @csrf

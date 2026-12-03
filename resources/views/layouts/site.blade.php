@@ -142,10 +142,6 @@
                             </li>
                         @endforeach
                     </ul>
-                    <div class="footer-contact">
-                        @if ($phoneHref)<span><a href="{{ $phoneHref }}">{{ $brand['brand_phone'] }}</a></span>@endif
-                        @if ($brand['brand_email'])<span><a href="mailto:{{ $brand['brand_email'] }}">{{ $brand['brand_email'] }}</a></span>@endif
-                    </div>
                 </div>
             </div>
         </div>

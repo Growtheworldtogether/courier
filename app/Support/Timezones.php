@@ -38,9 +38,40 @@ class Timezones
         'GB' => 'Europe/London', 'DE' => 'Europe/Berlin', 'FR' => 'Europe/Paris', 'NZ' => 'Pacific/Auckland',
     ];
 
-    public static function for(?string $country, ?string $state = null): string
+    /** Lowercase ASCII letters and digits, "saint" written "st", so spellings match. */
+    public static function norm(string $name): string
+    {
+        $n = $name;
+        if (class_exists(\Transliterator::class) && ($t = \Transliterator::create('Any-Latin; Latin-ASCII; Lower()'))) {
+            $n = $t->transliterate($n) ?: $n;
+        } elseif (function_exists('iconv')) {
+            $n = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $n) ?: $n;
+        }
+        $n = preg_replace('/\bsaint\b/', 'st', strtolower($n));
+
+        return preg_replace('/[^a-z0-9]/', '', $n);
+    }
+
+    /** Time zone of the recipient: their city when we know it, else their state or province, else their country. */
+    public static function for(?string $country, ?string $state = null, ?string $city = null): string
     {
         $c = strtoupper(trim((string) $country));
+        $name = self::norm((string) $city);
+        if ($name !== '' && strlen($c) === 2) {
+            static $cities;
+            $cities ??= require dirname(__DIR__, 2).'/database/data/city_timezones.php';
+            $st = strtoupper(preg_replace('/[^A-Za-z]/', '', (string) $state));
+            $hit = $c === 'US' ? (strlen($st) === 2 ? ($cities["US|$st|$name"] ?? null) : null) : ($cities["$c|$name"] ?? null);
+            if ($hit) {
+                return $hit;
+            }
+        }
+
+        return self::byRegion($c, $state);
+    }
+
+    public static function byRegion(string $c, ?string $state = null): string
+    {
         $st = strtoupper(preg_replace('/[^A-Za-z]/', '', (string) $state));
 
         $table = ['US' => self::US, 'CA' => self::CA, 'AU' => self::AU][$c] ?? null;
