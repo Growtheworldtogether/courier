@@ -34,11 +34,15 @@ class Setting extends Model
 
     public static function allValues(): array
     {
-        return Cache::rememberForever('settings', function () {
+        $saved = Cache::rememberForever('settings', function () {
             $saved = static::query()->pluck('value', 'key')->all();
 
-            return array_merge(self::DEFAULTS, array_filter($saved, fn ($v) => $v !== null && $v !== ''));
+            return array_filter($saved, fn ($v) => $v !== null && $v !== '');
         });
+
+        // Defaults are merged on every read (not cached), so a stale cache
+        // from before a new key was added can never cause "Undefined array key".
+        return array_merge(self::DEFAULTS, is_array($saved) ? $saved : []);
     }
 
     public static function get(string $key, $default = null)
