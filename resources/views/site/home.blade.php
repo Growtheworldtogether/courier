@@ -98,7 +98,7 @@
         <div>
             <h2>Locations Nationwide, Shipping Worldwide</h2>
             <div class="stat"><b>4 Regions</b><span>Africa, Europe and the UK, Latin America and the Caribbean</span></div>
-            <div class="stat"><b>13 Options</b><span>Delivery speeds from same day to ocean freight</span></div>
+            <div class="stat"><b>{{ \App\Models\Service::where('active', true)->count() }} Options</b><span>Delivery speeds from same day to ocean freight</span></div>
             <div class="stat"><b>Same Day</b><span>Local delivery by our own drivers in cities across the country</span></div>
         </div>
         <div class="stats-img">

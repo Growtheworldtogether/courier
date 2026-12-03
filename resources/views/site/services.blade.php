@@ -90,6 +90,7 @@
     <div class="wrap">
         <h2 class="title-rule">Cargo and Freight Services</h2>
         <p class="svc-intro">For anything bigger than a parcel, from a box of stock to a full container.</p>
+        <img class="svc-banner" src="{{ asset('img/site/air.webp') }}" alt="" loading="lazy" width="1600" height="893">
         <div class="svc-grid svc-grid-4">
             @foreach ($lines as [$key, $title, $text])
                 <article class="svc-card" id="{{ $key }}">
@@ -162,6 +163,7 @@
     <div class="wrap">
         <h2 class="title-center title-rule">Who We Ship For</h2>
         <p class="svc-intro svc-center">Not sure which service fits? <a href="{{ route('support') }}#contact">Talk to our team</a> and tell us what you ship.</p>
+        <img class="svc-banner" src="{{ asset('img/site/sellers.webp') }}" alt="" loading="lazy" width="1600" height="893">
         <div class="svc-three">
             <article class="svc-card"><h3>Individuals</h3><p>Gifts, documents, barrels and household goods to loved ones at home and abroad. Drop off at one of our locations or we pick up.</p></article>
             <article class="svc-card"><h3>Online Sellers</h3><p>Regular pickups, same-day local delivery and international shipping for stores that sell online. One tracking link per order.</p></article>
