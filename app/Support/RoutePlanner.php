@@ -59,7 +59,7 @@ class RoutePlanner
 
         $out = [];
         foreach ($steps as $i => [$status, $location, $description]) {
-            $at = $start->copy()->addSeconds((int) round($gap * $i));
+            $at = $i === count($steps) - 1 ? $end->copy() : $start->copy()->addSeconds((int) round($gap * $i));
             if ($i > 0 && $i < count($steps) - 1) {
                 $at->addSeconds(random_int((int) -($gap * 0.2), (int) ($gap * 0.2)));
             }

@@ -44,7 +44,7 @@ class PublicSiteTest extends TestCase
         foreach (['/', '/shipping', '/services', '/track'] as $url) {
             $this->get($url)->assertOk()->assertSee('Your Courier');
         }
-        $this->get('/')->assertSee('Worldwide Priority')->assertSee('West Africa');
+        $this->get('/')->assertSee('Shipping Made Simple')->assertSee('West Africa');
         $this->get('/shipping')->assertSee('Bulk &amp; Freight', false)->assertSee('Worldwide Standard');
     }
 
@@ -54,7 +54,7 @@ class PublicSiteTest extends TestCase
 
         $this->get('/track?number='.urlencode(strtolower($s->prettyNumber())))->assertRedirect('/track/'.$s->tracking_number);
         $page = $this->get('/track/'.$s->tracking_number)->assertOk();
-        $page->assertSee('Shipment information received')->assertSee('London, United Kingdom')->assertSee('Estimated delivery');
+        $page->assertSee('Shipment information received')->assertSee('LONDON GB')->assertSee('Scheduled Delivery');
         $page->assertDontSee('Hidden Person')->assertDontSee('Private Road')->assertDontSee('Secret Lane');
 
         $this->get('/track?number=hello')->assertOk()->assertSee('doesn&#039;t look like a tracking number', false);
@@ -87,7 +87,7 @@ class PublicSiteTest extends TestCase
         $this->assertSame(0, $s->stops()->count());
         $this->assertStringContainsString('pickup', $s->customer_notes);
 
-        $this->get('/track/'.$s->tracking_number)->assertOk()->assertSee('Request received');
+        $this->get('/track/'.$s->tracking_number)->assertOk()->assertSee('Request Received');
 
         $this->travel(3)->days();
         $this->get('/track/'.$s->tracking_number);

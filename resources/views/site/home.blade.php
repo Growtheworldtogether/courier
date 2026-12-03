@@ -1,157 +1,158 @@
 @extends('layouts.site')
+@php
+    $business = [
+        ['Schedule Regular Pickups', 'Daily or weekly collections from your shop, office or warehouse.', 'See Pickup Options', route('shipping').'#create'],
+        ['Ship Pallets and Freight', 'Bulk & Freight for 150 lbs. and up, plus air and ocean cargo.', 'Explore Freight', route('services').'#air'],
+        ['Same-Day Across Atlanta', 'Our own drivers get your orders to customers the same day.', 'Learn More', route('services').'#local'],
+        ['Talk to Our Team', 'Tell us what you ship and we\'ll find the right service and rate.', 'Contact Us', '#help'],
+    ];
+    $personal = [
+        ['Send a Package Today', 'Book online in minutes and get your tracking number straight away.', 'Create a Shipment', route('shipping').'#create'],
+        ['Ship to Family Abroad', 'Boxes, barrels and gifts to Africa, Europe and the Caribbean.', 'See Destinations', route('services').'#ocean'],
+        ['Drop Off at Our Hub', 'Bring your package to our Atlanta hub, or we come to you.', 'Find Our Hub', '#help'],
+        ['Follow Every Step', 'Track your package from our hub to the door on any phone.', 'Track a Package', route('track')],
+    ];
+    $faqs = [
+        ['What can\'t I ship?', 'We can\'t accept anything flammable, explosive or illegal, loose lithium batteries, aerosols, perishable food without approval, cash or firearms. If you\'re not sure about an item, ask us before you book.'],
+        ['How long does customs take?', 'Most shipments clear customs within one to three business days. If customs needs documents or duties from you, your tracking page will show exactly what to do.'],
+        ['How do I pay for my shipment?', 'You pay when we receive your package at our hub or when our driver picks it up. Duties and taxes for international shipments are shown on your tracking page if they are due.'],
+        ['Can you pick up from my home or business?', 'Yes. Choose "Pick it up from me" when you create your shipment and we\'ll call you to arrange a time.'],
+        ['Do you deliver on Saturdays?', 'Saturday delivery is available with Worldwide Standard for most regions, and our local drivers run Saturday deliveries across metro Atlanta.'],
+        ['How do I know a message is really from us?', 'We will only ask you to pay into an account in the name '.$brand['brand_legal_name'].'. We never ask for gift cards, cryptocurrency or payment to a personal account.'],
+    ];
+@endphp
 @section('content')
 <section class="hero">
     <img class="hero-img" src="{{ asset('img/site/hero.webp') }}" alt="" fetchpriority="high">
     <div class="wrap">
-        <div class="rise">
-            <h1>Shipping from Atlanta to your door and around the world</h1>
-            <p class="lead">Express parcels, air cargo, ocean freight and same-day local delivery, for people, online sellers and businesses.</p>
-            <div class="hero-facts">
-                <span>@include('site._icon', ['name' => 'check'])Same-day delivery in Atlanta</span>
-                <span>@include('site._icon', ['name' => 'check'])Africa, Europe, the Americas</span>
-                <span>@include('site._icon', ['name' => 'check'])Our own drivers</span>
-            </div>
-        </div>
-        <div class="track-card rise rise-2">
-            <div class="tabs" role="tablist">
-                <a class="on" href="{{ route('track') }}" aria-current="page">@include('site._icon', ['name' => 'search'])Track</a>
-                <a href="{{ route('shipping') }}#create">@include('site._icon', ['name' => 'box'])Ship</a>
-                <a href="{{ route('shipping') }}">@include('site._icon', ['name' => 'clock'])Delivery times</a>
-            </div>
-            <form class="track-body" method="get" action="{{ route('track') }}">
-                <label for="number">Tracking number</label>
-                <div class="track-row">
-                    <input class="input mono" id="number" name="number" placeholder="e.g. {{ $brand['tracking_prefix'] }} 4829 1736 5021 8374" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="40">
-                    <button class="btn btn-accent" type="submit">Track</button>
-                </div>
-                <p class="hint">Find it on your receipt or label. You can also scan the QR code on the label.</p>
-            </form>
-        </div>
+        <h1 class="hero-h">@include('site._art', ['name' => 'hero', 'fallback' => 'box', 'class' => 'hero-art'])<span>Ship Across the US and Around the World</span></h1>
+        <p>Express parcels, air cargo, ocean freight and same-day local delivery, all from our hub in Atlanta.</p>
+        <a class="btn btn-accent" href="{{ route('shipping') }}#create">Ship Now</a>
     </div>
+    <svg class="hero-curve" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 140V95C420 40 980 10 1440 70v70Z" fill="#fff"/></svg>
 </section>
 
-<div class="quick">
+<div class="track-zone">
     <div class="wrap">
-        <a href="{{ route('shipping') }}#create">@include('site._icon', ['name' => 'box'])<div>Create a shipment<span>Book online, pay at drop-off</span></div></a>
-        <a href="{{ route('shipping') }}">@include('site._icon', ['name' => 'clock'])<div>Delivery times<span>Domestic and international</span></div></a>
-        <a href="{{ route('services') }}">@include('site._icon', ['name' => 'building'])<div>For businesses<span>Regular shipping, freight</span></div></a>
-        <a href="#visit">@include('site._icon', ['name' => 'pin'])<div>Visit our hub<span>{{ $brand['brand_address'] ?: 'Atlanta, GA' }}</span></div></a>
+        <div class="track-main">
+            <h2>@include('site._art', ['name' => 'tracking', 'fallback' => 'pin', 'class' => 'track-art'])Tracking</h2>
+            <form class="track-form" method="get" action="{{ route('track') }}">
+                <input class="input" name="number" aria-label="Tracking number" placeholder="Tracking Number" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required>
+                <button class="btn btn-accent" type="submit">Track</button>
+            </form>
+            <p class="track-help">Can't find your tracking number? <a href="#help">Get Help</a></p>
+            <div class="track-links">
+                <a href="{{ route('shipping') }}#create">@include('site._solid', ['name' => 'box'])Create a Shipment</a>
+                <a href="{{ route('shipping') }}#options">@include('site._solid', ['name' => 'clock'])Delivery Times</a>
+                <a href="#help">@include('site._solid', ['name' => 'help'])Get Support</a>
+            </div>
+        </div>
+        <div class="tiles">
+            <a class="tile" href="{{ route('shipping') }}">@include('site._art', ['name' => 'shipping', 'fallback' => 'truck', 'class' => 'tile-art'])<span>Shipping</span></a>
+            <a class="tile" href="#help">@include('site._art', ['name' => 'help', 'fallback' => 'help', 'class' => 'tile-art'])<span>How Can We Help You?</span></a>
+        </div>
     </div>
 </div>
 
-<section class="section">
-    <div class="wrap">
-        <div class="section-head">
-            <div>
-                <div class="eyebrow">What we do</div>
-                <h2>One courier for every kind of shipment</h2>
-                <p class="lead">From a single envelope across town to a container across the Atlantic.</p>
-            </div>
-            <a class="link-arrow" href="{{ route('services') }}">All products and services</a>
+<section class="sec" style="padding-top: 72px">
+    <div class="wrap promo">
+        <h2 class="promo-h title-rule">Send Home for Less by Sea</h2>
+        <div class="promo-img"><img src="{{ asset('img/site/ocean.webp') }}" alt="" loading="lazy"></div>
+        <div class="promo-t">
+            <p>Barrels, boxes and full containers to West Africa, the Caribbean and Europe, cleared through customs and delivered to the door.</p>
+            <a class="btn btn-accent" href="{{ route('services') }}#ocean">See Ocean Freight</a>
         </div>
-        <div class="cards">
-            @foreach ([
-                ['express', 'Express parcels', 'Documents and parcels, door to door, inside the US and worldwide in 1 to 3 business days.'],
-                ['air', 'Air cargo', 'Heavier and palletised shipments on scheduled flights, with customs paperwork handled.'],
-                ['ocean', 'Ocean freight', 'Full containers, shared containers and barrels by sea, for moving home or stocking a business.'],
-                ['local', 'Local delivery', 'Same-day and next-day delivery across metro Atlanta by our own drivers.'],
-            ] as [$key, $title, $text])
-                <a class="card" href="{{ route('services') }}#{{ $key }}">
-                    <div class="card-img"><img src="{{ asset('img/site/'.$key.'.webp') }}" alt="" loading="lazy"></div>
-                    <div class="card-b">
-                        <h3>{{ $title }}</h3>
-                        <p>{{ $text }}</p>
-                        <span class="link-arrow">Learn more</span>
+    </div>
+</section>
+
+<section class="sec" style="padding-top: 24px">
+    <div class="wrap" style="text-align: center">
+        <h2 class="title title-rule title-center">Shipping Made Simple</h2>
+        <div style="text-align: left">
+            <div class="switch" role="group" aria-label="Show options for">
+                <button type="button" aria-pressed="true" data-set="business">Business</button>
+                <button type="button" aria-pressed="false" data-set="personal">Personal</button>
+            </div>
+        </div>
+        @foreach (['business' => $business, 'personal' => $personal] as $set => $cards)
+            <div class="cards4" data-cards="{{ $set }}" @if ($set === 'personal') hidden @endif style="text-align: left">
+                @foreach ($cards as [$t, $d, $cta, $href])
+                    <div class="card">
+                        <h3>{{ $t }}</h3>
+                        <p>{{ $d }}</p>
+                        <a class="link" href="{{ $href }}">{{ $cta }}</a>
                     </div>
-                </a>
+                @endforeach
+            </div>
+        @endforeach
+    </div>
+</section>
+
+<section class="band">
+    <img class="band-img" src="{{ asset('img/site/hub.webp') }}" alt="" loading="lazy">
+    <div class="wrap">
+        <div class="band-card">
+            @include('site._art', ['name' => 'booking', 'fallback' => 'calendar', 'class' => 'band-art'])
+            <div>
+                <h2>Book Online, Get Your Tracking Number Instantly</h2>
+                <p>Enter the addresses and package details, pick a delivery time, and drop off or get picked up.</p>
+            </div>
+            <a class="btn btn-accent" href="{{ route('shipping') }}#create">Create a Shipment</a>
+        </div>
+    </div>
+</section>
+
+<section class="sec">
+    <div class="wrap stats">
+        <div>
+            <h2>Delivering From Atlanta</h2>
+            <div class="stat"><b>4 Regions</b><span>Africa, Europe and the UK, Latin America and the Caribbean</span></div>
+            <div class="stat"><b>13 Options</b><span>Delivery speeds from same day to ocean freight</span></div>
+            <div class="stat"><b>Same Day</b><span>Delivery across metro Atlanta by our own drivers</span></div>
+        </div>
+        <div class="stats-img">
+            <img src="{{ asset('img/site/local.webp') }}" alt="" loading="lazy">
+            <div class="cap"><span>Our own drivers, our own vans, every delivery tracked from pickup to doorstep.</span><a class="btn btn-accent no-chev" href="{{ route('services') }}#local" aria-label="Local delivery" style="min-height: 40px; width: 40px; padding: 0">›</a></div>
+        </div>
+    </div>
+</section>
+
+<section class="sec" style="padding-top: 24px">
+    <div class="wrap">
+        <h2 class="title title-rule title-center">Why Ship With {{ $brand['brand_name'] }}</h2>
+        <div class="feats">
+            <div class="feat">@include('site._art', ['name' => 'drivers', 'fallback' => 'truck', 'class' => 'feat-art'])<div><h3>Our Own Drivers</h3><p>Local pickups and deliveries are made by our employees, not contractors.</p></div></div>
+            <div class="feat">@include('site._art', ['name' => 'customs', 'fallback' => 'shield', 'class' => 'feat-art'])<div><h3>Customs Paperwork Handled</h3><p>We prepare export and import documents with you for every international shipment.</p></div></div>
+            <div class="feat">@include('site._art', ['name' => 'track-steps', 'fallback' => 'search', 'class' => 'feat-art'])<div><h3>Tracking at Every Step</h3><p>Every scan, from our hub to customs to the door, shows on your tracking page.</p></div></div>
+            <div class="feat">@include('site._art', ['name' => 'pay', 'fallback' => 'card', 'class' => 'feat-art'])<div><h3>Pay at Drop-Off</h3><p>No payment online to book. You pay when your package reaches us.</p></div></div>
+        </div>
+        <div style="text-align: center; margin-top: 50px"><a class="btn btn-accent" href="{{ route('shipping') }}#create">Ship Now</a></div>
+    </div>
+</section>
+
+<section class="sec" id="help" style="padding-top: 24px">
+    <div class="wrap">
+        <h2 class="title title-rule title-center">Shipping Questions</h2>
+        <div class="faq">
+            @foreach ($faqs as [$q, $a])
+                <details><summary>{{ $q }}</summary><p>{{ $a }}</p></details>
             @endforeach
+            @php
+                $contact = 'Visit our hub at '.($brand['brand_address'] ?: 'Atlanta, GA').($brand['brand_hours'] ? ' ('.$brand['brand_hours'].')' : '')
+                    .($brand['brand_phone'] ? ', call '.$brand['brand_phone'] : '').($brand['brand_email'] ? ', or email '.$brand['brand_email'] : '').'.';
+            @endphp
+            <details><summary>How do I contact you?</summary><p>{{ $contact }}</p></details>
         </div>
     </div>
 </section>
-
-<section class="section section-soft">
-    <div class="wrap">
-        <div class="section-head">
-            <div>
-                <div class="eyebrow">Delivery times</div>
-                <h2>Choose how fast it gets there</h2>
-            </div>
-            <a class="link-arrow" href="{{ route('shipping') }}">Compare all options</a>
-        </div>
-        <div class="speeds">
-            @foreach (['domestic' => ['Within the US', 'truck'], 'international' => ['International', 'globe']] as $region => [$title, $icon])
-                <div class="speed-box">
-                    <h3>@include('site._icon', ['name' => $icon]){{ $title }}</h3>
-                    <ul class="speed-list">
-                        @foreach ($services->where('region', $region)->take(5) as $svc)
-                            <li><strong>{{ $svc->name }}</strong><span class="t">{{ $svc->transit }}</span></li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endforeach
-        </div>
-    </div>
-</section>
-
-<section class="section section-brand">
-    <div class="wrap">
-        <div class="section-head">
-            <div>
-                <div class="eyebrow" style="color: var(--accent)">Where we ship</div>
-                <h2>From Atlanta to four corners of the world</h2>
-                <p class="lead" style="color: rgba(255,255,255,.75)">We send to and receive from these regions every week, and deliver anywhere in the United States.</p>
-            </div>
-        </div>
-        <div class="regions">
-            <div class="region"><div class="count">West Africa</div><h3>Nigeria, Ghana and neighbours</h3><p>Nigeria, Ghana, Senegal, Côte d'Ivoire, Liberia, Sierra Leone and more.</p></div>
-            <div class="region"><div class="count">Rest of Africa</div><h3>East, central and southern Africa</h3><p>Kenya, South Africa, Ethiopia, Uganda, Cameroon, Zimbabwe and more.</p></div>
-            <div class="region"><div class="count">Europe and the UK</div><h3>United Kingdom and the EU</h3><p>London, Manchester, Paris, Berlin, Amsterdam, Madrid and the rest of Europe.</p></div>
-            <div class="region"><div class="count">Latin America and the Caribbean</div><h3>Caribbean, Central and South America</h3><p>Jamaica, Haiti, Trinidad, Dominican Republic, Mexico, Brazil and more.</p></div>
-        </div>
-        <div class="lanes">
-            <span class="lane">@include('site._icon', ['name' => 'arrow'])From the US to abroad</span>
-            <span class="lane">@include('site._icon', ['name' => 'arrow'])From abroad to the US</span>
-            <span class="lane">@include('site._icon', ['name' => 'arrow'])Anywhere within the US</span>
-        </div>
-    </div>
-</section>
-
-<section class="section">
-    <div class="wrap">
-        <div class="section-head">
-            <div>
-                <div class="eyebrow">How it works</div>
-                <h2>Four steps from your hands to theirs</h2>
-            </div>
-        </div>
-        <div class="steps">
-            <div class="step"><div class="step-n">1</div><h3>Book online</h3><p>Enter the addresses and package details and choose a delivery time. You get a tracking number straight away.</p></div>
-            <div class="step"><div class="step-n">2</div><h3>Drop off or get picked up</h3><p>Bring it to our Atlanta hub, or one of our drivers collects it from you.</p></div>
-            <div class="step"><div class="step-n">3</div><h3>Track every step</h3><p>Follow it from our hub through customs to the destination, on any phone.</p></div>
-            <div class="step"><div class="step-n">4</div><h3>Delivered</h3><p>It arrives at the door, and the tracking page shows when and where.</p></div>
-        </div>
-    </div>
-</section>
-
-<section class="section section-soft" id="visit">
-    <div class="wrap">
-        <div class="visit">
-            <div class="visit-img"><img src="{{ asset('img/site/hub.webp') }}" alt="" loading="lazy"></div>
-            <div class="visit-b">
-                <div class="eyebrow">Visit our hub</div>
-                <h2>Drop off in Atlanta</h2>
-                <dl>
-                    <div><dt>Address</dt><dd>{{ $brand['brand_address'] ?: 'Atlanta, GA' }}</dd></div>
-                    @if ($brand['brand_hours'])<div><dt>Opening hours</dt><dd>{{ $brand['brand_hours'] }}</dd></div>@endif
-                    @if ($brand['brand_phone'])<div><dt>Phone</dt><dd><a href="tel:{{ preg_replace('/[^0-9+]/', '', $brand['brand_phone']) }}">{{ $brand['brand_phone'] }}</a></dd></div>@endif
-                    @if ($brand['brand_email'])<div><dt>Email</dt><dd><a href="mailto:{{ $brand['brand_email'] }}">{{ $brand['brand_email'] }}</a></dd></div>@endif
-                </dl>
-                <div style="display: flex; gap: 12px; flex-wrap: wrap">
-                    <a class="btn btn-brand" href="https://www.google.com/maps/search/?api=1&query={{ urlencode($brand['brand_legal_name'].' '.($brand['brand_address'] ?: 'Atlanta, GA')) }}" target="_blank" rel="noopener">Get directions</a>
-                    <a class="btn btn-line" href="{{ route('shipping') }}#create">Book before you come</a>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
+@push('scripts')
+<script>
+document.querySelectorAll('[data-set]').forEach(function (b) {
+    b.addEventListener('click', function () {
+        document.querySelectorAll('[data-set]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+        document.querySelectorAll('[data-cards]').forEach(function (c) { c.hidden = c.dataset.cards !== b.dataset.set; });
+    });
+});
+</script>
+@endpush
 @endsection

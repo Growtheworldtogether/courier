@@ -1,17 +1,17 @@
 @php
-    $links = [['home', 'Home'], ['shipping', 'Shipping'], ['track', 'Tracking'], ['services', 'Products & Services']];
+    $links = [['shipping', 'Shipping'], ['track', 'Tracking'], ['services', 'Products & Services']];
     $phoneHref = $brand['brand_phone'] ? 'tel:'.preg_replace('/[^0-9+]/', '', $brand['brand_phone']) : null;
+    $mapUrl = 'https://www.google.com/maps/search/?api=1&query='.urlencode($brand['brand_legal_name'].' '.($brand['brand_address'] ?: 'Atlanta, GA'));
 @endphp
 <!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@hasSection('title')@yield('title') · {{ $brand['brand_name'] }}@else{{ $brand['brand_name'] }} · {{ $brand['brand_tagline'] }}@endif</title>
+    <title>@hasSection('title')@yield('title') | {{ $brand['brand_name'] }}@else{{ $brand['brand_name'] }} | Shipping and Tracking @endif</title>
     <meta name="description" content="@yield('description', $brand['brand_tagline'])">
     <meta property="og:title" content="@yield('title', $brand['brand_name'])">
     <meta property="og:description" content="@yield('description', $brand['brand_tagline'])">
-    <meta property="og:image" content="{{ asset('img/site/hero.webp') }}">
     <meta name="theme-color" content="{{ $brand['brand_color'] }}">
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ filemtime(public_path('css/site.css')) }}">
     <style>:root { --brand: {{ $brand['brand_color'] }}; --accent: {{ $brand['brand_accent'] }}; }</style>
@@ -19,20 +19,24 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="topbar">
+<div class="util">
     <div class="wrap">
-        @if ($brand['brand_hours'])<span>{{ $brand['brand_hours'] }}</span>@endif
-        @if ($phoneHref)<a href="{{ $phoneHref }}">{{ $brand['brand_phone'] }}</a>@endif
-        @if ($brand['brand_email'])<a href="mailto:{{ $brand['brand_email'] }}">{{ $brand['brand_email'] }}</a>@endif
+        <div class="util-left">@include('site._solid', ['name' => 'pin'])<a href="{{ $mapUrl }}" target="_blank" rel="noopener">Find Our Atlanta Hub</a></div>
+        <div class="util-right">
+            @if ($brand['brand_hours'])<span>{{ $brand['brand_hours'] }}</span>@endif
+            @if ($phoneHref)<a href="{{ $phoneHref }}">{{ $brand['brand_phone'] }}</a>@endif
+            <a href="{{ route('home') }}#help">Support</a>
+        </div>
     </div>
 </div>
 <header class="header" id="header">
     <div class="wrap">
+        @php $initials = collect(preg_split('/\s+/', trim($brand['brand_name'])))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode(''); @endphp
         <a class="logo" href="{{ route('home') }}" aria-label="{{ $brand['brand_name'] }} home">
             @if ($brand['brand_logo'])
                 <img src="{{ route('brand.logo') }}?v={{ md5($brand['brand_logo']) }}" alt="{{ $brand['brand_name'] }}">
             @else
-                <span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5-9 4.5-9-4.5Z"/><path d="M3 7.5v9L12 21l9-4.5v-9"/><path d="M12 12v9"/></svg></span>{{ $brand['brand_name'] }}
+                <span class="logo-ph" title="Upload your logo in Admin, Branding">{{ $initials ?: 'LOGO' }}</span>
             @endif
         </a>
         <nav class="nav" aria-label="Main">
@@ -40,8 +44,8 @@
                 <a href="{{ route($route) }}" @class(['on' => request()->routeIs($route, $route.'.*')])>{{ $text }}</a>
             @endforeach
         </nav>
-        <a class="btn btn-brand" href="{{ route('shipping') }}#create">Ship now</a>
-        <button class="burger" type="button" aria-label="Menu" aria-expanded="false" onclick="var h=document.getElementById('header');var o=h.classList.toggle('open');this.setAttribute('aria-expanded',o)">@include('site._icon', ['name' => 'menu'])</button>
+        <a class="btn btn-accent" href="{{ route('shipping') }}#create">Ship Now</a>
+        <button class="burger" type="button" aria-label="Menu" aria-expanded="false" onclick="var h=document.getElementById('header');this.setAttribute('aria-expanded',h.classList.toggle('open'))">@include('site._icon', ['name' => 'menu'])</button>
     </div>
 </header>
 
@@ -49,53 +53,53 @@
     @yield('content')
 </main>
 
-<section class="cta">
-    <div class="wrap">
-        <h2>Ready to ship? Book it online in a few minutes.</h2>
-        <a class="btn btn-brand" href="{{ route('shipping') }}#create">Create a shipment @include('site._icon', ['name' => 'arrow'])</a>
-    </div>
-</section>
-
 <footer class="footer">
     <div class="wrap">
-        <div class="footer-grid">
+        <div class="footer-cols">
             <div>
-                <a class="logo" href="{{ route('home') }}">
-                    @if ($brand['brand_logo'])<img src="{{ route('brand.logo') }}?v={{ md5($brand['brand_logo']) }}" alt="{{ $brand['brand_name'] }}">@else{{ $brand['brand_name'] }}@endif
-                </a>
-                <p>{{ $brand['brand_tagline'] }}</p>
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="{{ route('track') }}">Track a Package</a></li>
+                    <li><a href="{{ route('home') }}#help">Shipping Questions</a></li>
+                    <li><a href="{{ route('shipping') }}#options">Delivery Times</a></li>
+                    <li><a href="{{ $mapUrl }}" target="_blank" rel="noopener">Find Our Hub</a></li>
+                </ul>
             </div>
             <div>
-                <h4>Ship</h4>
+                <h4>Shipping</h4>
                 <ul>
-                    <li><a href="{{ route('shipping') }}#create">Create a shipment</a></li>
-                    <li><a href="{{ route('shipping') }}">Shipping options</a></li>
-                    <li><a href="{{ route('track') }}">Track a shipment</a></li>
+                    <li><a href="{{ route('shipping') }}#create">Create a Shipment</a></li>
+                    <li><a href="{{ route('shipping') }}#options">Domestic Shipping</a></li>
+                    <li><a href="{{ route('shipping') }}#options">International Shipping</a></li>
+                    <li><a href="{{ route('shipping') }}#create">Schedule a Pickup</a></li>
                 </ul>
             </div>
             <div>
                 <h4>Services</h4>
                 <ul>
-                    <li><a href="{{ route('services') }}#express">Express parcels</a></li>
-                    <li><a href="{{ route('services') }}#air">Air cargo</a></li>
-                    <li><a href="{{ route('services') }}#ocean">Ocean freight</a></li>
-                    <li><a href="{{ route('services') }}#local">Local delivery</a></li>
+                    <li><a href="{{ route('services') }}#express">Express Parcels</a></li>
+                    <li><a href="{{ route('services') }}#air">Air Cargo</a></li>
+                    <li><a href="{{ route('services') }}#ocean">Ocean Freight</a></li>
+                    <li><a href="{{ route('services') }}#local">Local Delivery</a></li>
                 </ul>
             </div>
             <div>
-                <h4>Contact</h4>
+                <h4>Contact Us</h4>
                 <ul>
-                    @if ($brand['brand_address'])<li>{{ $brand['brand_address'] }}</li>@endif
+                    <li>{{ $brand['brand_address'] ?: 'Atlanta, GA' }}</li>
                     @if ($brand['brand_hours'])<li>{{ $brand['brand_hours'] }}</li>@endif
                     @if ($phoneHref)<li><a href="{{ $phoneHref }}">{{ $brand['brand_phone'] }}</a></li>@endif
                     @if ($brand['brand_email'])<li><a href="mailto:{{ $brand['brand_email'] }}">{{ $brand['brand_email'] }}</a></li>@endif
                 </ul>
             </div>
         </div>
-        <div class="footer-bottom">
-            <span>&copy; {{ date('Y') }} {{ $brand['brand_legal_name'] }}</span>
-            <span>Atlanta, Georgia</span>
+        <div class="footer-legal">
+            <span><a href="{{ route('home') }}">Home</a></span>
+            <span><a href="{{ route('track') }}#safe">Protect Against Fraud</a></span>
+            <span><a href="{{ route('shipping') }}#create">Ship Now</a></span>
+            <span><a href="{{ route('track') }}">Tracking</a></span>
         </div>
+        <p class="copy">Copyright &copy; {{ date('Y') }} {{ $brand['brand_legal_name'] }}. All rights reserved.</p>
     </div>
 </footer>
 @stack('scripts')

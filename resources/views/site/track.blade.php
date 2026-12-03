@@ -1,25 +1,29 @@
 @extends('layouts.site')
-@section('title', 'Track a shipment')
+@section('title', 'Track a Package')
 @section('description', 'Track your '.$brand['brand_name'].' shipment with your tracking number.')
 @section('content')
-<section class="page-head">
+<div class="page">
     <div class="wrap">
-        <h1>Track a shipment</h1>
-        <p class="lead">Enter the tracking number from your receipt or label.</p>
-    </div>
-</section>
-<section class="section" style="padding-top: 48px">
-    <div class="wrap" style="max-width: 760px">
-        <form class="form-card" method="get" action="{{ route('track') }}">
+        <h1 class="page-title title-rule">Track a Package</h1>
+        <form class="lookup" method="get" action="{{ route('track') }}">
             @isset($problem)<div class="alert alert-err" role="alert">{{ $problem }}</div>@endisset
-            <label for="number" style="display: block; font-weight: 650; color: var(--ink); margin-bottom: 8px">Tracking number</label>
-            <div class="track-row">
-                <input class="input mono" id="number" name="number" value="{{ $input ?? '' }}" placeholder="e.g. {{ $brand['tracking_prefix'] }} 4829 1736 5021 8374" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="40" autofocus>
+            <div class="lookup-row">
+                <label for="number">Tracking Number</label>
+                <input class="input" id="number" name="number" value="{{ $input ?? '' }}" placeholder="Enter your tracking number" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="40" autofocus>
                 <button class="btn btn-accent" type="submit">Track</button>
             </div>
-            <p class="hint">Two letters followed by 16 numbers or letters. Spaces don't matter.</p>
+            <div class="lookup-links">
+                <a class="link" href="{{ route('shipping') }}#create">Create a Shipment</a>
+                <a class="link" href="{{ route('shipping') }}#options">Delivery Times</a>
+                <a class="link" href="{{ route('home') }}#help">Help</a>
+            </div>
         </form>
-        <p class="muted" style="margin-top: 22px; text-align: center">Can't find your number? @if ($brand['brand_phone'])Call us on <a href="tel:{{ preg_replace('/[^0-9+]/', '', $brand['brand_phone']) }}">{{ $brand['brand_phone'] }}</a>.@else Contact us with your name and the sender's name.@endif</p>
+        <div class="help-card" id="safe">
+            @include('site._icon', ['name' => 'box'])
+            <h2>Where Is My Tracking Number?</h2>
+            <p>It's on your receipt and under the barcode on your label: two letters followed by 16 numbers or letters. Scanning the QR code on the label opens your tracking page directly.</p>
+            <p style="margin-top: 14px">We only ever ask for payment into an account in the name <strong>{{ $brand['brand_legal_name'] }}</strong>. We never ask for gift cards, cryptocurrency or payment to a personal account.</p>
+        </div>
     </div>
-</section>
+</div>
 @endsection

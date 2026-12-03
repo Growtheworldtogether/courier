@@ -148,16 +148,20 @@ class SiteController extends Controller
         return redirect()->route('track.show', $shipment->tracking_number)->with('created', true);
     }
 
-    /** 0 label created · 1 picked up · 2 in transit · 3 out for delivery · 4 delivered */
+    /** 0 label created · 1 picked up · 2 at our hub · 3 on the way · 4 out for delivery · 5 delivered */
     public static function progressStep(Shipment $s): int
     {
-        $map = ['requested' => 0, 'booked' => 0, 'picked_up' => 1, 'in_transit' => 2, 'customs' => 2, 'exception' => 2, 'out_for_delivery' => 3, 'delivered' => 4];
-        if ($s->status === 'on_hold') {
-            $last = $s->events->firstWhere(fn ($e) => $e->status !== 'on_hold');
+        $last = $s->events->firstWhere(fn ($e) => $e->status !== 'on_hold');
+        $status = $s->status === 'on_hold' ? ($last->status ?? 'in_transit') : $s->status;
 
-            return max(1, min(3, $map[$last->status ?? 'in_transit'] ?? 2));
-        }
-
-        return $map[$s->status] ?? 2;
+        return match ($status) {
+            'requested', 'booked' => 0,
+            'picked_up' => 1,
+            'in_transit' => str_starts_with((string) $last?->description, 'Arrived at sort facility') ? 2 : 3,
+            'customs', 'exception' => 3,
+            'out_for_delivery' => 4,
+            'delivered' => 5,
+            default => 3,
+        };
     }
 }
