@@ -27,7 +27,7 @@ class Pricing
             return ['state' => 'unavailable', 'price' => null];
         }
 
-        // Services with a minimum weight (e.g. Bulk & Freight, 150 lbs and up) are not offered below it.
+        // Services with a minimum weight (e.g. Ground with Freight Pricing, 150 lbs and up) are not offered below it.
         if ($svc->min_weight_lb && $weight < (float) $svc->min_weight_lb) {
             return ['state' => 'unavailable', 'price' => null];
         }

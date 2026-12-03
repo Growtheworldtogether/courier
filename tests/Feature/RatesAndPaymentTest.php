@@ -84,6 +84,19 @@ class RatesAndPaymentTest extends TestCase
         $this->assertSame('on_request', Pricing::quote($this->svc('intl_priority'), 'NG', 'US', null, null, 5)['state']); // inbound is confirmed by us
     }
 
+    public function test_the_ups_style_domestic_services_are_priced_from_the_tables(): void
+    {
+        // 4 lbs, Atlanta to Atlanta (zone 2), read from the Daily Rates data
+        $price = fn (string $code) => Pricing::quote($this->svc($code), 'US', 'US', '30301', '30303', 4);
+        $this->assertEquals(84.31, $price('dom_nda_early')['price']);
+        $this->assertEquals(51.65, $price('dom_nda_saver')['price']);
+        $this->assertEquals(32.02, $price('dom_2da_am')['price']);
+        $this->assertEquals(29.28, $price('dom_2da')['price']);
+        $this->assertEquals(21.01, $price('dom_accelerated')['price']);   // 3 Day Select
+        $this->assertSame(['Next Day Air Early', 'Next Day Air', 'Next Day Air Saver', '2nd Day Air A.M.', '2nd Day Air', '3 Day Select', 'Ground', 'Same Day Delivery', 'Ground with Freight Pricing'],
+            Service::where('region', 'domestic')->orderBy('sort')->pluck('name')->all());
+    }
+
     public function test_bulk_service_needs_its_minimum_weight(): void
     {
         $bulk = $this->svc('dom_freight');

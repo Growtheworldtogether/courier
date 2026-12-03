@@ -2,7 +2,7 @@
 @php
     $business = [
         ['Schedule Regular Pickups', 'Daily or weekly collections from your shop, office or warehouse.', 'See Pickup Options', route('shipping').'#create'],
-        ['Ship Pallets and Freight', 'Bulk & Freight for 150 lbs. and up, plus air and ocean cargo.', 'Explore Freight', route('services').'#air'],
+        ['Ship Pallets and Freight', 'Ground with Freight Pricing for 150 lbs. and up, plus air and ocean cargo.', 'Explore Freight', route('services').'#air'],
         ['Same-Day Across Atlanta', 'Our own drivers get your orders to customers the same day.', 'Learn More', route('services').'#local'],
         ['Talk to Our Team', 'Tell us what you ship and we\'ll find the right service and rate.', 'Contact Us', route('support').'#contact'],
     ];

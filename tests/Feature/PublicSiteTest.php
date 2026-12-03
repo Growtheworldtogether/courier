@@ -45,7 +45,7 @@ class PublicSiteTest extends TestCase
             $this->get($url)->assertOk()->assertSee('Your Courier');
         }
         $this->get('/')->assertSee('Shipping Made Simple')->assertSee('West Africa');
-        $this->get('/shipping')->assertSee('Bulk &amp; Freight', false)->assertSee('Worldwide Standard');
+        $this->get('/shipping')->assertSee('Ground with Freight Pricing')->assertSee('Next Day Air Saver')->assertSee('Worldwide Express');
     }
 
     public function test_tracking_lookup_shows_progress_without_private_details(): void

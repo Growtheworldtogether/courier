@@ -17,7 +17,7 @@
         ['Tracked End to End', 'Every shipment gets its own tracking number and page, and the QR code on your label opens it.'],
     ];
     $handling = [
-        ['Bulk & Freight', 'Shipments of 150 lbs. or more are handled by arrangement, including pallets.'],
+        ['Ground with Freight Pricing', 'Shipments of 150 lbs. or more are handled by arrangement, including pallets.'],
         ['Items We Cannot Ship', 'Loose batteries, aerosols and anything flammable cannot be shipped.'],
         ['Holds and Delays', 'If a shipment is held, for example for customs, the reason and next steps appear on its tracking page.'],
         ['Delivery Times', 'Times count from when we receive your package. Customs can add time on international shipments.'],
@@ -165,7 +165,7 @@
         <div class="svc-three">
             <article class="svc-card"><h3>Individuals</h3><p>Gifts, documents, barrels and household goods to loved ones at home and abroad. Drop off at one of our locations or we pick up.</p></article>
             <article class="svc-card"><h3>Online Sellers</h3><p>Regular pickups, same-day local delivery and international shipping for stores that sell online. One tracking link per order.</p></article>
-            <article class="svc-card"><h3>Businesses</h3><p>Air and ocean freight, Bulk &amp; Freight for 150+ lbs., and scheduled routes across Atlanta.</p></article>
+            <article class="svc-card"><h3>Businesses</h3><p>Air and ocean freight, Ground with Freight Pricing for 150+ lbs., and scheduled routes across Atlanta.</p></article>
         </div>
     </div>
 </section>
