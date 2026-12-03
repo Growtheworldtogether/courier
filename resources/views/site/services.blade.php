@@ -8,7 +8,7 @@
         ['express', 'Express Parcels', 'Documents and parcels, door to door. Overnight and 2-3 day options in the US, and 1-3 business days to most countries, with customs paperwork prepared with you.'],
         ['air', 'Air Cargo', 'Boxes and pallets too large or heavy for express, flown on scheduled flights and collected from the destination airport for delivery.'],
         ['ocean', 'Ocean Freight', 'Full or shared containers and barrels by sea, with customs clearance and delivery at the destination arranged for you.'],
-        ['local', 'Local Delivery', 'Same-day and next-day delivery across metro Atlanta with our own drivers, plus regular routes for shops and online sellers.'],
+        ['local', 'Local Delivery', 'Same-day and next-day local delivery in cities across the country with our own drivers, plus regular routes for shops and online sellers.'],
     ];
     $options = [
         ['Drop Off Near You', 'Bring your package to one of our drop-off locations and hand it over.'],
@@ -165,7 +165,7 @@
         <div class="svc-three">
             <article class="svc-card"><h3>Individuals</h3><p>Gifts, documents, barrels and household goods to loved ones at home and abroad. Drop off at one of our locations or we pick up.</p></article>
             <article class="svc-card"><h3>Online Sellers</h3><p>Regular pickups, same-day local delivery and international shipping for stores that sell online. One tracking link per order.</p></article>
-            <article class="svc-card"><h3>Businesses</h3><p>Air and ocean freight, Ground with Freight Pricing for 150+ lbs., and scheduled routes across Atlanta.</p></article>
+            <article class="svc-card"><h3>Businesses</h3><p>Air and ocean freight, Ground with Freight Pricing for 150+ lbs., and scheduled local routes in the cities we serve.</p></article>
         </div>
     </div>
 </section>

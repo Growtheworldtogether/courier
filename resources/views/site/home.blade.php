@@ -3,7 +3,7 @@
     $business = [
         ['Schedule Regular Pickups', 'Daily or weekly collections from your shop, office or warehouse.', 'See Pickup Options', route('shipping').'#create'],
         ['Ship Pallets and Freight', 'Ground with Freight Pricing for 150 lbs. and up, plus air and ocean cargo.', 'Explore Freight', route('services').'#air'],
-        ['Same-Day Across Atlanta', 'Our own drivers get your orders to customers the same day.', 'Learn More', route('services').'#local'],
+        ['Same-Day Local Delivery', 'Our own drivers get your orders to customers the same day, in cities across the country.', 'Learn More', route('services').'#local'],
         ['Talk to Our Team', 'Tell us what you ship and we\'ll find the right service and rate.', 'Contact Us', route('support').'#contact'],
     ];
     $personal = [
@@ -96,10 +96,10 @@
 <section class="sec">
     <div class="wrap stats">
         <div>
-            <h2>Based in Atlanta, Shipping Worldwide</h2>
+            <h2>Locations Nationwide, Shipping Worldwide</h2>
             <div class="stat"><b>4 Regions</b><span>Africa, Europe and the UK, Latin America and the Caribbean</span></div>
             <div class="stat"><b>13 Options</b><span>Delivery speeds from same day to ocean freight</span></div>
-            <div class="stat"><b>Same Day</b><span>Delivery across metro Atlanta by our own drivers</span></div>
+            <div class="stat"><b>Same Day</b><span>Local delivery by our own drivers in cities across the country</span></div>
         </div>
         <div class="stats-img">
             <img src="{{ asset('img/site/local.webp') }}" alt="" loading="lazy">
