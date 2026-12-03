@@ -208,6 +208,21 @@ class PublicSiteTest extends TestCase
         $this->assertStringContainsString('Can I track several packages at once?', $html);
     }
 
+    public function test_demo_command_creates_and_removes_three_sample_shipments(): void
+    {
+        $this->artisan('courier:demo')->assertSuccessful();
+        $demo = Shipment::where('source', 'demo')->get();
+        $this->assertCount(3, $demo);
+        $this->assertEqualsCanonicalizing(['delivered', 'on_hold'], $demo->pluck('status')->intersect(['delivered', 'on_hold'])->values()->all());
+        foreach ($demo as $s) {
+            $this->get('/track/'.$s->tracking_number)->assertOk();
+        }
+        $this->artisan('courier:demo')->assertSuccessful();   // running again replaces, never piles up
+        $this->assertCount(3, Shipment::where('source', 'demo')->get());
+        $this->artisan('courier:demo --remove')->assertSuccessful();
+        $this->assertCount(0, Shipment::where('source', 'demo')->get());
+    }
+
     public function test_unknown_pages_show_the_styled_not_found_page(): void
     {
         $this->get('/no-such-page')->assertNotFound()->assertSee("We Can't Find That Page", false)->assertSee('Back on Track');
