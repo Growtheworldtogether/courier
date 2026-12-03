@@ -75,10 +75,9 @@ Artisan::command('courier:demo {--remove : Delete the demo shipments instead}', 
         'receiver_name' => 'Lena Walker', 'receiver_address' => '905 Pike St', 'receiver_city' => 'Seattle', 'receiver_state' => 'WA', 'receiver_postcode' => '98101', 'receiver_country' => 'US',
         'weight_lb' => 12, 'contents' => 'Kitchenware', 'shipping_charge' => 46.75,
     ], now()->subHours(30), 46.75);
-    \App\Support\Mover::hold($c, 'Address needs correcting', 'The street number does not match the ZIP code. Please reply with the right address so we can continue.');
-    $c->charges()->create(['type' => 'address_correction', 'description' => 'Address correction', 'amount' => 8.00]);
+    \App\Support\Mover::hold($c, 'Address incomplete or incorrect', 'The street number does not match the ZIP code. Please send us the right address so we can continue. There is no charge for this.');
 
-    foreach ([['Delivered', $a], ['On its way, in customs', $b], ['On hold, waiting for an address fix', $c]] as [$label, $s]) {
+    foreach ([['Delivered', $a], ['On its way, in customs', $b], ['On hold, no payment involved (address fix)', $c]] as [$label, $s]) {
         $this->line(str_pad($s->tracking_number, 22).' '.str_pad($s->statusName(), 18).$label);
         $this->line('    '.url('/track/'.$s->tracking_number));
     }

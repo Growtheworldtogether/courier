@@ -232,6 +232,16 @@ class AdminShipmentTest extends TestCase
         $this->get('/track/'.$s->tracking_number)->assertSee('12:30 PM');
     }
 
+    public function test_changing_a_hold_reason_adds_it_to_the_recipients_history_without_any_payment(): void
+    {
+        $s = $this->create();
+        $this->post("/admin/shipments/{$s->tracking_number}/hold", ['reason' => 'Weather delay', 'instructions' => 'Roads are closed.'])->assertRedirect();
+        $this->get('/track/'.$s->tracking_number)->assertOk()->assertSee('Weather delay')->assertSee('Roads are closed.')->assertDontSee('Amount Due');
+        $this->post("/admin/shipments/{$s->tracking_number}/hold", ['reason' => 'Awaiting documents', 'instructions' => 'Send the invoice copy.'])->assertRedirect();
+        $page = $this->get('/track/'.$s->tracking_number)->assertOk();
+        $page->assertSee('On hold: Awaiting documents')->assertSee('On hold: Weather delay')->assertSee('Send the invoice copy.')->assertDontSee('Amount Due');
+    }
+
     public function test_branding_prefix_logo_and_payment_settings(): void
     {
         Storage::fake('public');

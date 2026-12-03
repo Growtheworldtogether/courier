@@ -77,9 +77,20 @@ class TrackingController extends Controller
         ]);
 
         if ($shipment->isHeld()) {
+            $changed = $shipment->hold_reason !== $data['reason'];
             $shipment->update(['hold_reason' => $data['reason'], 'hold_instructions' => $data['instructions']]);
+            if ($changed) {
+                // A new reason is a new entry in the package history, so the recipient sees the change and when it happened.
+                $shipment->events()->create([
+                    'occurred_at' => now(),
+                    'location' => $data['location'] ?? Mover::lastLocation($shipment),
+                    'status' => 'on_hold',
+                    'description' => 'On hold: '.$data['reason'],
+                    'source' => 'hold',
+                ]);
+            }
 
-            return back()->with('ok', 'Hold notice updated.');
+            return back()->with('ok', $changed ? 'Hold notice updated. The new reason now shows in the package history.' : 'Hold notice updated.');
         }
 
         Mover::hold($shipment, $data['reason'], $data['instructions'] ?? null, $data['location'] ?? null);

@@ -257,8 +257,9 @@
                     <summary>Change the hold notice</summary>
                     <form class="edit-form" method="post" action="{{ route('admin.shipments.hold', $s) }}" style="background: #fff">
                         @csrf
-                        <div class="field"><label>Reason</label><input class="input input-sm" name="reason" maxlength="160" value="{{ $s->hold_reason }}" required></div>
-                        <div class="field"><label>What the customer needs to do</label><textarea class="input" name="instructions" maxlength="1500">{{ $s->hold_instructions }}</textarea></div>
+                        <div class="field"><label>Reason</label><input class="input input-sm" name="reason" list="hold-reasons" maxlength="160" value="{{ $s->hold_reason }}" required></div>
+                        <div class="field"><label>What the customer needs to do</label><textarea class="input" name="instructions" maxlength="1500">{{ $s->hold_instructions }}</textarea>
+                            <div class="hint">The recipient sees both on the tracking page. A new reason is also added to their package history. A payment box shows only while an invoice is unpaid.</div></div>
                         <button class="btn btn-sm btn-primary" type="submit">Save notice</button>
                     </form>
                 </details>
