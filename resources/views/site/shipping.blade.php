@@ -1,127 +1,77 @@
 @extends('layouts.site')
-@section('title', 'Shipping')
-@section('description', 'Domestic and international shipping options from Atlanta, and online booking.')
-@php
-    $intlGroups = [
-        'Same day' => fn ($s) => $s->transit_days_max === 0,
-        '1-3 business days' => fn ($s) => $s->transit_days_max > 0 && $s->transit_days_min <= 1,
-        '2+ business days' => fn ($s) => $s->transit_days_min >= 2,
-    ];
-    $intl = $services->where('region', 'international');
-@endphp
+@section('title', 'Create a Shipment')
+@section('description', 'Create a shipment online with '.$brand['brand_name'].'. Get your tracking number straight away.')
 @section('content')
-<section class="page-head">
-    <img class="page-head-img" src="{{ asset('img/site/express.webp') }}" alt="">
+<div class="page ship">
     <div class="wrap">
-        <h1>Shipping</h1>
-        <p class="lead">Pick the delivery time that suits you, then book your shipment online.</p>
-        <div style="display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap">
-            <a class="btn btn-accent" href="#create">Create a shipment</a>
-            <a class="btn btn-ghost" href="#options">See delivery options</a>
+        <div class="ship-top">
+            <h1 class="page-title title-rule">Create a Shipment</h1>
+            <a class="link-chev" href="{{ route('services') }}">Delivery Times and Services</a>
         </div>
-    </div>
-</section>
-
-<section class="section section-soft" id="options">
-    <div class="wrap">
-        <div class="section-head">
-            <div>
-                <div class="eyebrow">Shipping services</div>
-                <h2>Delivery options</h2>
-                <p class="lead">Delivery times count from when we receive your package. Customs can add time on international shipments.</p>
-            </div>
-        </div>
-        <div class="speeds">
-            <div class="speed-box">
-                <h3>@include('site._icon', ['name' => 'truck'])Within the US</h3>
-                <ul class="speed-list">
-                    @foreach ($services->where('region', 'domestic') as $svc)
-                        <li><strong>{{ $svc->name }}</strong><span class="t">{{ $svc->transit }}</span>@if ($svc->delivery_note)<span class="n">{{ $svc->delivery_note }}</span>@endif</li>
-                    @endforeach
-                </ul>
-            </div>
-            <div class="speed-box">
-                <h3>@include('site._icon', ['name' => 'globe'])International</h3>
-                <ul class="speed-list">
-                    @foreach ($intlGroups as $group => $match)
-                        @php $rows = $intl->filter($match); @endphp
-                        @if ($rows->isNotEmpty())
-                            <li class="speed-group" style="display: block">{{ $group }}</li>
-                            @foreach ($rows as $svc)
-                                <li><strong>{{ $svc->name }}</strong><span class="t">{{ $svc->transit }}</span>@if ($svc->delivery_note)<span class="n">{{ $svc->delivery_note }}</span>@endif</li>
-                            @endforeach
-                        @endif
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="section" id="create">
-    <div class="wrap">
-        <div class="section-head">
-            <div>
-                <div class="eyebrow">Book online</div>
-                <h2>Create a shipment</h2>
-                <p class="lead">You get a tracking number as soon as you send this. We confirm the price and details when the package reaches us.</p>
-            </div>
-        </div>
+        <p class="req">* Indicates required field</p>
 
         @if ($errors->any())
             <div class="alert alert-err" role="alert">Please check the {{ Str::plural('field', $errors->count()) }} marked below.</div>
         @endif
 
-        <form method="post" action="{{ route('shipping.store') }}" class="trk-grid" style="margin-top: 0" novalidate>
+        <form method="post" action="{{ route('shipping.store') }}" class="ship-grid" id="create" novalidate>
             @csrf
             <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
             <input type="hidden" name="t" value="{{ time() }}">
-            <div>
-                <fieldset class="form-card"><legend>1. Sender</legend>@include('site._party', ['p' => 'sender'])
-                    <div class="field" style="margin-bottom: 0">
-                        <label for="sender_email">Email <span class="opt">(optional)</span></label>
-                        <input class="input" id="sender_email" type="email" name="sender_email" value="{{ old('sender_email') }}" maxlength="120" autocomplete="email">
-                        @error('sender_email')<div class="err">{{ $message }}</div>@enderror
-                    </div>
-                </fieldset>
-                <fieldset class="form-card"><legend>2. Receiver</legend>@include('site._party', ['p' => 'receiver'])</fieldset>
-                <fieldset class="form-card">
-                    <legend>3. Package</legend>
-                    <div class="row row-3">
-                        <div class="field">
-                            <label for="pieces">Number of packages</label>
-                            <input class="input" id="pieces" type="number" name="pieces" min="1" max="99" value="{{ old('pieces', 1) }}" required>
-                        </div>
-                        <div class="field">
-                            <label for="weight_lb">Total weight (lbs)</label>
-                            <input class="input" id="weight_lb" type="number" step="0.1" min="0.1" name="weight_lb" value="{{ old('weight_lb') }}" required>
-                            @error('weight_lb')<div class="err">{{ $message }}</div>@enderror
-                        </div>
-                        <div class="field">
-                            <label for="declared_value">Value in USD <span class="opt">(optional)</span></label>
-                            <input class="input" id="declared_value" type="number" step="0.01" min="0" name="declared_value" value="{{ old('declared_value') }}">
-                        </div>
-                    </div>
-                    <div class="row row-3">
-                        <div class="field"><label for="length_in">Length (in) <span class="opt">(optional)</span></label><input class="input" id="length_in" type="number" step="0.1" min="0" name="length_in" value="{{ old('length_in') }}"></div>
-                        <div class="field"><label for="width_in">Width (in)</label><input class="input" id="width_in" type="number" step="0.1" min="0" name="width_in" value="{{ old('width_in') }}"></div>
-                        <div class="field"><label for="height_in">Height (in)</label><input class="input" id="height_in" type="number" step="0.1" min="0" name="height_in" value="{{ old('height_in') }}"></div>
-                    </div>
-                    <div class="field" style="margin-bottom: 0">
-                        <label for="contents">What's inside?</label>
-                        <input class="input" id="contents" name="contents" value="{{ old('contents') }}" required maxlength="200" placeholder="e.g. Clothing, shoes and documents">
-                        <p class="hint">Customs needs this for international shipments. Some items can't be shipped, such as batteries sent loose, aerosols and anything flammable.</p>
-                        @error('contents')<div class="err">{{ $message }}</div>@enderror
-                    </div>
-                </fieldset>
-            </div>
 
-            <div class="sticky">
-                <fieldset class="form-card">
-                    <legend>4. Delivery option</legend>
+            <ol class="ship-steps" aria-label="Progress">
+                <li class="on"><a href="#s-details">Shipping Details</a></li>
+                <li><a href="#s-service">Service Selection</a></li>
+                <li><a href="#s-extra">Additional Details</a></li>
+                <li><a href="#s-submit">Confirmation</a></li>
+            </ol>
+
+            <div class="ship-main">
+                <section class="sc" id="s-details">
+                    <h2>Ship From</h2>
+                    @include('site._party', ['p' => 'sender'])
+                </section>
+
+                <section class="sc">
+                    <h2>Ship To</h2>
+                    @include('site._party', ['p' => 'receiver'])
+                </section>
+
+                <section class="sc">
+                    <h2>Packaging</h2>
+                    <p class="sc-note">For the most accurate pricing, give us the weight and all three measurements. We confirm the final price when the package reaches us.</p>
+                    <div class="box-art" aria-hidden="true">
+                        <svg viewBox="0 0 320 210" width="320" height="210" role="img">
+                            <polygon points="70,70 150,28 232,70 150,112" fill="#e0a43c"/>
+                            <polygon points="70,70 150,112 150,190 70,146" fill="#b9791d"/>
+                            <polygon points="150,112 232,70 232,146 150,190" fill="#8a5410"/>
+                            <polygon points="112,49 192,91 210,81 130,39" fill="#fff6dc" opacity=".92"/>
+                            <g stroke="#9a8f80" stroke-width="1.3" stroke-dasharray="3 4" fill="none" stroke-linecap="round">
+                                <line x1="262" y1="62" x2="262" y2="150"/><line x1="74" y1="168" x2="132" y2="198"/><line x1="170" y1="198" x2="228" y2="170"/>
+                            </g>
+                            <g font-family="Roboto, Arial, sans-serif" font-size="16" fill="#333"><text x="276" y="112">H</text><text x="92" y="206">L</text><text x="196" y="206">W</text></g>
+                        </svg>
+                    </div>
+                    <div class="fl-row fl-row3">
+                        @include('site._fl', ['name' => 'weight_lb', 'label' => 'Weight', 'required' => true, 'type' => 'number', 'step' => '0.1', 'min' => '0.1', 'unit' => 'lbs', 'max' => 10])
+                        @include('site._fl', ['name' => 'pieces', 'label' => 'Packages', 'required' => true, 'type' => 'number', 'step' => '1', 'min' => '1', 'default' => 1, 'max' => 3])
+                        @include('site._fl', ['name' => 'declared_value', 'label' => 'Value in USD', 'type' => 'number', 'step' => '0.01', 'min' => '0', 'max' => 12])
+                    </div>
+                    <div class="fl-row fl-row3">
+                        @include('site._fl', ['name' => 'length_in', 'label' => 'Length', 'type' => 'number', 'step' => '0.1', 'unit' => 'in', 'max' => 8])
+                        @include('site._fl', ['name' => 'width_in', 'label' => 'Width', 'type' => 'number', 'step' => '0.1', 'unit' => 'in', 'max' => 8])
+                        @include('site._fl', ['name' => 'height_in', 'label' => 'Height', 'type' => 'number', 'step' => '0.1', 'unit' => 'in', 'max' => 8])
+                    </div>
+                    @include('site._fl', ['name' => 'contents', 'label' => 'What is inside', 'required' => true, 'max' => 200, 'class' => 'fl-full'])
+                    <p class="sc-note" style="margin: -6px 0 0">Customs needs this for international shipments. Some items cannot be shipped, such as loose batteries, aerosols and anything flammable.</p>
+                </section>
+
+                <section class="sc" id="s-service">
+                    <h2>Delivery Option</h2>
+                    <p class="sc-note" id="svc-note">Choose how fast it should arrive. Options match the countries you picked above.</p>
                     <div class="service-pick" id="service-pick">
                         @foreach ($services as $svc)
-                            <label data-region="{{ $svc->region }}">
+                            <label data-region="{{ $svc->region }}" data-name="{{ $svc->name }}" data-transit="{{ $svc->transit }}">
                                 <input type="radio" name="service" value="{{ $svc->code }}" @checked(old('service') === $svc->code) required>
                                 <span><strong>{{ $svc->name }}</strong>@if ($svc->delivery_note)<small>{{ $svc->delivery_note }}</small>@endif</span>
                                 <span class="t">{{ $svc->transit }}</span>
@@ -129,29 +79,47 @@
                         @endforeach
                     </div>
                     @error('service')<div class="err">{{ $message }}</div>@enderror
-                </fieldset>
-                <fieldset class="form-card">
-                    <legend>5. Getting it to us</legend>
-                    <div class="service-pick" style="margin-bottom: 18px">
-                        <label><input type="radio" name="handover" value="dropoff" @checked(old('handover', 'dropoff') === 'dropoff')><span><strong>I'll drop it off</strong><small>At our hub: {{ $brand['brand_address'] ?: 'Atlanta, GA' }}</small></span><span></span></label>
+                </section>
+
+                <section class="sc" id="s-extra">
+                    <h2>Additional Details</h2>
+                    <div class="service-pick" style="margin-bottom: 20px">
+                        <label><input type="radio" name="handover" value="dropoff" @checked(old('handover', 'dropoff') === 'dropoff')><span><strong>I will drop it off</strong><small>At our hub: {{ $brand['brand_address'] ?: 'Atlanta, GA' }}</small></span><span></span></label>
                         <label><input type="radio" name="handover" value="pickup" @checked(old('handover') === 'pickup')><span><strong>Pick it up from me</strong><small>We call you to arrange a time</small></span><span></span></label>
                     </div>
-                    <div class="field">
-                        <label for="notes">Anything we should know? <span class="opt">(optional)</span></label>
-                        <textarea class="input" id="notes" name="notes" maxlength="500">{{ old('notes') }}</textarea>
+                    <div class="fl fl-full fl-area">
+                        <textarea class="fl-input" id="notes" name="notes" maxlength="500" placeholder=" " rows="3">{{ old('notes') }}</textarea>
+                        <label for="notes">Anything we should know?</label>
                     </div>
-                    <button class="btn btn-accent" type="submit" style="width: 100%; height: 54px; font-size: 17px">Create shipment</button>
-                    <p class="hint" style="text-align: center">You pay when we receive the package.</p>
-                </fieldset>
+                </section>
+
+                <div class="ship-submit" id="s-submit">
+                    <button class="btn btn-accent" type="submit">Create Shipment</button>
+                    <p class="hint">You get your tracking number straight away. You pay when we receive the package.</p>
+                </div>
             </div>
+
+            <aside class="sc summary" aria-live="polite">
+                <h2>Shipping Summary</h2>
+                <p class="summary-empty" id="sum-empty">Check back here after entering more information</p>
+                <dl class="summary-list" id="sum-list" hidden>
+                    <div><dt>From</dt><dd id="sum-from"></dd></div>
+                    <div><dt>To</dt><dd id="sum-to"></dd></div>
+                    <div><dt>Weight</dt><dd id="sum-weight"></dd></div>
+                    <div><dt>Delivery</dt><dd id="sum-service"></dd></div>
+                </dl>
+            </aside>
         </form>
     </div>
-</section>
+</div>
 @push('scripts')
 <script>
 (function () {
-    var from = document.getElementById('sender_country'), to = document.getElementById('receiver_country');
+    var $ = function (id) { return document.getElementById(id); };
+    var from = $('sender_country'), to = $('receiver_country');
     var options = document.querySelectorAll('#service-pick label');
+    var cname = function (sel) { return sel.options[sel.selectedIndex].text; };
+
     function sync() {
         var region = from.value !== to.value ? 'international' : 'domestic';
         options.forEach(function (l) {
@@ -160,8 +128,39 @@
             var input = l.querySelector('input');
             if (!show && input.checked) input.checked = false;
         });
+        summary();
     }
-    from.addEventListener('change', sync); to.addEventListener('change', sync); sync();
+    function summary() {
+        var chosen = document.querySelector('#service-pick input:checked');
+        var w = $('weight_lb').value, p = $('pieces').value || 1;
+        var lines = {
+            'sum-from': [$('sender_city').value, cname(from)].filter(Boolean).join(', '),
+            'sum-to': [$('receiver_city').value, cname(to)].filter(Boolean).join(', '),
+            'sum-weight': w ? w + ' lbs' + (p > 1 ? ', ' + p + ' packages' : '') : '',
+            'sum-service': chosen ? chosen.closest('label').dataset.name + ' (' + chosen.closest('label').dataset.transit + ')' : ''
+        };
+        var any = !!(w || chosen || $('sender_city').value || $('receiver_city').value);
+        Object.keys(lines).forEach(function (k) {
+            $(k).textContent = any ? lines[k] : '';
+            $(k).parentNode.hidden = !any || !lines[k];
+        });
+        $('sum-list').hidden = !any;
+        $('sum-empty').hidden = any;
+    }
+    from.addEventListener('change', sync); to.addEventListener('change', sync);
+    document.getElementById('create').addEventListener('input', summary);
+    document.getElementById('create').addEventListener('change', summary);
+    sync();
+
+    // step list follows the section in view
+    var steps = document.querySelectorAll(".ship-steps li");
+    var map = [['s-details'], ['s-service'], ['s-extra'], ['s-submit']];
+    function spy() {
+        var y = window.scrollY + window.innerHeight * 0.35, cur = 0;
+        map.forEach(function (m, i) { var el = $(m[0]); if (el && el.getBoundingClientRect().top + window.scrollY <= y) cur = i; });
+        steps.forEach(function (li, i) { li.classList.toggle('on', i === cur); li.classList.toggle('done', i < cur); });
+    }
+    window.addEventListener('scroll', spy, { passive: true }); spy();
 })();
 </script>
 @endpush

@@ -2,107 +2,214 @@
 @section('title', 'Products & Services')
 @section('description', 'Express parcels, air cargo, ocean freight and local delivery from Atlanta.')
 @php
+    $domestic = $services->where('region', 'domestic');
+    $intl = $services->where('region', 'international');
     $lines = [
-        ['express', 'Express parcels', 'Documents and parcels, door to door', 'The fastest way to send documents and parcels across the US or overseas. Your package travels with our partners\' express networks and is tracked from our hub to the door.', [
-            ['Domestic and international', 'Overnight and 2-3 day options in the US; 1-3 business days to most countries.'],
-            ['Customs paperwork included', 'We prepare the export and import documents with you.'],
-            ['Tracked end to end', 'Every scan shows on your tracking page.'],
-        ], 'bolt'],
-        ['air', 'Air cargo', 'Heavier shipments on scheduled flights', 'For boxes, pallets and goods too large or heavy for express. Good for business stock, household goods and anything that needs to arrive within days, not weeks.', [
-            ['Loose boxes or pallets', 'Consolidated with other shipments to keep the cost down.'],
-            ['Airport to door', 'Collected from the destination airport and delivered.'],
-            ['Commercial cargo welcome', 'Invoices, packing lists and permits handled with you.'],
-        ], 'plane'],
-        ['ocean', 'Ocean freight', 'Containers and barrels by sea', 'The lowest cost per pound for large volumes: moving home, shipping a car, or stocking a shop abroad.', [
-            ['Full or shared containers', '20 ft and 40 ft containers, or space in a shared one.'],
-            ['Barrels and drums', 'A popular way to send household goods to family.'],
-            ['Port to door', 'Customs clearance and delivery at the destination arranged for you.'],
-        ], 'ship'],
-        ['local', 'Local delivery', 'Same day and next day across metro Atlanta', 'Our own drivers in our own vans, for deliveries across Atlanta and the surrounding counties.', [
-            ['Same-day delivery', 'Book in the morning, delivered the same day.'],
-            ['Pickup from your door', 'We collect from homes, shops and offices.'],
-            ['Regular routes for businesses', 'Daily or weekly runs for shops and online sellers.'],
-        ], 'truck'],
+        ['express', 'Express Parcels', 'Documents and parcels, door to door. Overnight and 2-3 day options in the US, and 1-3 business days to most countries, with customs paperwork prepared with you.'],
+        ['air', 'Air Cargo', 'Boxes and pallets too large or heavy for express, flown on scheduled flights and collected from the destination airport for delivery.'],
+        ['ocean', 'Ocean Freight', 'Full or shared containers and barrels by sea, with customs clearance and delivery at the destination arranged for you.'],
+        ['local', 'Local Delivery', 'Same-day and next-day delivery across metro Atlanta with our own drivers, plus regular routes for shops and online sellers.'],
+    ];
+    $options = [
+        ['Drop Off at Our Hub', 'Bring your package to our Atlanta hub and we create your shipment on the spot.'],
+        ['Pickup From Your Door', 'Tell us when you are ready and we call to arrange a collection time.'],
+        ['Customs Paperwork', 'Tell us what is inside and where it is going; we prepare the export documents with you.'],
+        ['Tracked End to End', 'Every shipment gets its own tracking number and page, and the QR code on your label opens it.'],
+        ['Pay Into Our Account Only', 'We only ever ask for payment into an account in the name of '.$brand['brand_legal_name'].'.'],
+    ];
+    $handling = [
+        ['Bulk & Freight', 'Shipments of 150 lbs. or more are handled by arrangement, including pallets.'],
+        ['Items We Cannot Ship', 'Loose batteries, aerosols and anything flammable cannot be shipped.'],
+        ['Holds and Delays', 'If a shipment is held, for example for customs, the reason and next steps appear on its tracking page.'],
+        ['Delivery Times', 'Times count from when we receive your package. Customs can add time on international shipments.'],
+    ];
+    $resources = [
+        ['Track a Package', route('track')],
+        ['Create a Shipment', route('shipping').'#create'],
+        ['Where Is My Tracking Number?', route('track').'#safe'],
+        ['Schedule a Pickup', route('shipping').'#create'],
+        ['Protect Against Fraud', route('track').'#safe'],
+        ['Shipping Questions', route('home').'#help'],
     ];
 @endphp
 @section('content')
-<section class="page-head">
-    <img class="page-head-img" src="{{ asset('img/site/air.webp') }}" alt="">
+<section class="svc-hero">
     <div class="wrap">
-        <h1>Products &amp; Services</h1>
-        <p class="lead">Four ways to ship, from one envelope to a full container, all from our Atlanta hub.</p>
-        <div style="display: flex; gap: 10px; margin-top: 28px; flex-wrap: wrap">
-            @foreach ($lines as [$key, $title])
-                <a class="btn btn-ghost" style="height: 42px; font-size: 15px" href="#{{ $key }}">{{ $title }}</a>
+        <div class="svc-hero-copy">
+            <nav class="crumbs-d" aria-label="Breadcrumb"><a href="{{ route('home') }}">Home</a><span>/</span>Products &amp; Services</nav>
+            <h1 class="page-title title-rule">{{ $brand['brand_name'] }} Shipping Services</h1>
+            <p class="svc-lead">Whether you are sending across town or across the world, we have service options to help you find the right balance of speed and cost.</p>
+            <div class="svc-hero-btns">
+                <a class="btn btn-accent" href="{{ route('shipping') }}#create">Ship Now</a>
+                <a class="btn btn-outline" href="{{ route('track') }}">Track a Package</a>
+            </div>
+        </div>
+        <img class="svc-hero-img" src="{{ asset('img/site/express.webp') }}" alt="" width="760" height="420">
+    </div>
+</section>
+
+<nav class="svc-tabs" aria-label="Service types">
+    <div class="wrap">
+        <button type="button" class="on" data-tab="domestic" id="domestic-tab">Domestic Shipping Services</button>
+        <button type="button" data-tab="international" id="international-tab">International Shipping Services</button>
+        <button type="button" data-tab="additional" id="additional-tab">Cargo and Freight Services</button>
+    </div>
+</nav>
+
+<section class="svc-panel" id="domestic" data-panel>
+    <div class="wrap">
+        <h2 class="title-rule">Domestic Shipping Services</h2>
+        <p class="svc-intro">We offer flexible shipping within the United States, ready to meet your needs.</p>
+        <div class="svc-grid">
+            @foreach ($domestic as $svc)
+                <article class="svc-card">
+                    <h3>{{ $svc->name }}</h3>
+                    <p>{{ $svc->delivery_note }}</p>
+                    <span class="svc-time">{{ $svc->transit }}</span>
+                </article>
             @endforeach
         </div>
     </div>
 </section>
 
-@foreach ($lines as $i => [$key, $title, $sub, $text, $facts, $icon])
-    <section @class(['section', 'section-soft' => $i % 2 === 1]) id="{{ $key }}">
-        <div class="wrap split">
-            <div class="split-img" @if ($i % 2 === 1) style="order: 2" @endif><img src="{{ asset('img/site/'.$key.'.webp') }}" alt="" loading="lazy"></div>
-            <div>
-                <div class="eyebrow">{{ $sub }}</div>
-                <h2>{{ $title }}</h2>
-                <p class="lead">{{ $text }}</p>
-                <ul class="facts-list">
-                    @foreach ($facts as [$h, $p])
-                        <li>@include('site._icon', ['name' => 'check'])<div><strong>{{ $h }}</strong>{{ $p }}</div></li>
-                    @endforeach
-                </ul>
-                <div style="display: flex; gap: 12px; flex-wrap: wrap">
-                    <a class="btn btn-brand" href="{{ route('shipping') }}#create">Create a shipment</a>
-                    <a class="btn btn-line" href="{{ route('shipping') }}#options">Delivery times</a>
+<section class="svc-panel" id="international" data-panel>
+    <div class="wrap">
+        <h2 class="title-rule">International Shipping Services</h2>
+        <p class="svc-intro">Ship from the United States to the world, or bring packages in from abroad. Delivery times count from when we receive your package.</p>
+        <div class="svc-grid">
+            @foreach ($intl as $svc)
+                <article class="svc-card">
+                    <h3>{{ $svc->name }}</h3>
+                    <p>{{ $svc->delivery_note }}</p>
+                    <span class="svc-time">{{ $svc->transit }}</span>
+                </article>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+<section class="svc-panel" id="additional" data-panel>
+    <div class="wrap">
+        <h2 class="title-rule">Cargo and Freight Services</h2>
+        <p class="svc-intro">For anything bigger than a parcel, from a box of stock to a full container.</p>
+        <div class="svc-grid svc-grid-4">
+            @foreach ($lines as [$key, $title, $text])
+                <article class="svc-card" id="{{ $key }}">
+                    <h3>{{ $title }}</h3>
+                    <p>{{ $text }}</p>
+                </article>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+<section class="svc-offer">
+    <div class="wrap">
+        <div>
+            <h2>Ready to send something?</h2>
+            <p>Create a shipment online and get your tracking number straight away. We confirm the price when your package reaches us.</p>
+        </div>
+        <a class="btn btn-accent" href="{{ route('shipping') }}#create">Start Shipping</a>
+    </div>
+</section>
+
+<section class="svc-block" id="delivery">
+    <div class="wrap">
+        <h2 class="title-center title-rule">Delivery Options and Services</h2>
+        <p class="svc-intro svc-center">Need more information about how handover and delivery work? Start here.</p>
+        <div class="svc-two">
+            <div class="svc-side" role="tablist">
+                <button type="button" class="on" data-side="opt" role="tab">Delivery Options</button>
+                <button type="button" data-side="hand" role="tab">Handling and Customs</button>
+            </div>
+            <div class="svc-side-body">
+                <div data-sidepanel="opt">
+                    <h3>Delivery Options</h3>
+                    @foreach ($options as [$h, $t])<h4>{{ $h }}</h4><p>{{ $t }}</p>@endforeach
+                </div>
+                <div data-sidepanel="hand" hidden>
+                    <h3>Handling and Customs</h3>
+                    @foreach ($handling as [$h, $t])<h4>{{ $h }}</h4><p>{{ $t }}</p>@endforeach
                 </div>
             </div>
         </div>
-    </section>
-@endforeach
+    </div>
+</section>
 
-<section class="section section-brand">
+<section class="svc-block svc-tools">
     <div class="wrap">
-        <div class="section-head">
-            <div>
-                <div class="eyebrow" style="color: var(--accent)">Who we ship for</div>
-                <h2>For people, online sellers and businesses</h2>
+        <h2 class="title-center title-rule">Tools for Smarter Shipping</h2>
+        <div class="svc-tool-row">
+            <div class="svc-tool">
+                @include('site._art', ['name' => 'tracking', 'fallback' => 'box'])
+                <div>
+                    <h3>Track a Package</h3>
+                    <p>Enter your tracking number to see where your shipment is, what has happened so far and when it should arrive.</p>
+                    <a class="btn btn-outline" href="{{ route('track') }}">Track Now</a>
+                </div>
             </div>
-        </div>
-        <div class="regions" style="grid-template-columns: repeat(3, 1fr)">
-            <div class="region">
-                <div class="count">Individuals</div>
-                <h3>Sending to family and friends</h3>
-                <p>Gifts, documents, barrels and household goods to loved ones at home and abroad. Drop off at our hub or we pick up.</p>
-            </div>
-            <div class="region">
-                <div class="count">Online sellers</div>
-                <h3>Getting orders to customers</h3>
-                <p>Regular pickups, same-day local delivery and international shipping for stores that sell online.</p>
-            </div>
-            <div class="region">
-                <div class="count">Businesses</div>
-                <h3>Freight, stock and documents</h3>
-                <p>Air and ocean freight, Bulk &amp; Freight for 150+ lbs, and scheduled routes across Atlanta.</p>
+            <div class="svc-tool">
+                @include('site._art', ['name' => 'shipping', 'fallback' => 'box'])
+                <div>
+                    <h3>Create a Shipment</h3>
+                    <p>Tell us who it is from, who it is for and what is inside. You get your tracking number straight away.</p>
+                    <a class="btn btn-outline" href="{{ route('shipping') }}#create">Create Shipment</a>
+                </div>
             </div>
         </div>
     </div>
 </section>
 
-<section class="section">
-    <div class="wrap split">
-        <div>
-            <div class="eyebrow">For online sellers</div>
-            <h2>Ship your orders without leaving the studio</h2>
-            <p class="lead">We collect from you, deliver across Atlanta the same day and send international orders with the paperwork done.</p>
-            <ul class="facts-list">
-                <li>@include('site._icon', ['name' => 'check'])<div><strong>Scheduled pickups</strong>Daily or on the days you ship.</div></li>
-                <li>@include('site._icon', ['name' => 'check'])<div><strong>One tracking link per order</strong>Send it to your customer; they follow it to the door.</div></li>
-                <li>@include('site._icon', ['name' => 'check'])<div><strong>Bulk rates</strong>Ask us about pricing for regular volume.</div></li>
-            </ul>
-            <a class="btn btn-brand" href="{{ route('shipping') }}#create">Create a shipment</a>
+<section class="svc-block">
+    <div class="wrap">
+        <h2 class="title-center title-rule">Who We Ship For</h2>
+        <p class="svc-intro svc-center">Not sure which service fits? <a href="{{ route('home') }}#help">Talk to our team</a> and tell us what you ship.</p>
+        <div class="svc-three">
+            <article class="svc-card"><h3>Individuals</h3><p>Gifts, documents, barrels and household goods to loved ones at home and abroad. Drop off at our hub or we pick up.</p></article>
+            <article class="svc-card"><h3>Online Sellers</h3><p>Regular pickups, same-day local delivery and international shipping for stores that sell online. One tracking link per order.</p></article>
+            <article class="svc-card"><h3>Businesses</h3><p>Air and ocean freight, Bulk &amp; Freight for 150+ lbs., and scheduled routes across Atlanta.</p></article>
         </div>
-        <div class="split-img"><img src="{{ asset('img/site/sellers.webp') }}" alt="" loading="lazy"></div>
     </div>
 </section>
+
+<section class="svc-block svc-res">
+    <div class="wrap">
+        <h2 class="title-center title-rule">Additional Shipping Resources</h2>
+        <p class="svc-intro svc-center">Explore these resources to stay prepared and keep shipping simple.</p>
+        <ul class="svc-links">
+            @foreach ($resources as [$t, $u])<li><a class="link" href="{{ $u }}">{{ $t }}</a></li>@endforeach
+        </ul>
+    </div>
+</section>
+
+@push('scripts')
+<script>
+(function () {
+    var tabs = document.querySelectorAll('.svc-tabs button'), panels = document.querySelectorAll('[data-panel]');
+    function show(id) {
+        var ok = false;
+        panels.forEach(function (p) { var on = p.id === id; p.hidden = !on; if (on) ok = true; });
+        tabs.forEach(function (b) { b.classList.toggle('on', b.dataset.tab === id); });
+        return ok;
+    }
+    tabs.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.tab); }); });
+    function fromHash() {
+        var id = location.hash.slice(1), el = id && document.getElementById(id);
+        if (!el) { show('domestic'); return; }
+        var panel = el.closest('[data-panel]');
+        if (panel) { show(panel.id); el.scrollIntoView(); }
+        else show('domestic');
+    }
+    window.addEventListener('hashchange', fromHash); fromHash();
+
+    var side = document.querySelectorAll('.svc-side button');
+    side.forEach(function (b) {
+        b.addEventListener('click', function () {
+            side.forEach(function (x) { x.classList.toggle('on', x === b); });
+            document.querySelectorAll('[data-sidepanel]').forEach(function (p) { p.hidden = p.dataset.sidepanel !== b.dataset.side; });
+        });
+    });
+})();
+</script>
+@endpush
 @endsection

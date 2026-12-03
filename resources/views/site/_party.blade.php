@@ -1,48 +1,26 @@
-@php $f = fn ($k) => $p.'_'.$k; @endphp
-<div class="row row-2">
-    <div class="field">
-        <label for="{{ $f('name') }}">Full name</label>
-        <input class="input" id="{{ $f('name') }}" name="{{ $f('name') }}" value="{{ old($f('name')) }}" required maxlength="120" autocomplete="{{ $p === 'sender' ? 'name' : 'off' }}">
-        @error($f('name'))<div class="err">{{ $message }}</div>@enderror
-    </div>
-    <div class="field">
-        <label for="{{ $f('company') }}">Company <span class="opt">(optional)</span></label>
-        <input class="input" id="{{ $f('company') }}" name="{{ $f('company') }}" value="{{ old($f('company')) }}" maxlength="120">
-    </div>
+@php $f = fn ($k) => $p.'_'.$k; $sender = $p === 'sender'; @endphp
+<div class="fl fl-select fl-full">
+    <select class="fl-input" id="{{ $f('country') }}" name="{{ $f('country') }}" required>
+        @foreach ($countries as $code => $name)
+            <option value="{{ $code }}" @selected(old($f('country'), 'US') === $code)>{{ $name }}</option>
+        @endforeach
+    </select>
+    <label for="{{ $f('country') }}">Country or Territory</label>
+    @error($f('country'))<div class="err">{{ $message }}</div>@enderror
 </div>
-<div class="field">
-    <label for="{{ $f('address') }}">Street address</label>
-    <input class="input" id="{{ $f('address') }}" name="{{ $f('address') }}" value="{{ old($f('address')) }}" required maxlength="200">
-    @error($f('address'))<div class="err">{{ $message }}</div>@enderror
+<div class="fl-row">
+    @include('site._fl', ['name' => $f('name'), 'label' => 'Full Name', 'required' => true, 'auto' => $sender ? 'name' : 'off'])
+    @include('site._fl', ['name' => $f('company'), 'label' => 'Company Name'])
 </div>
-<div class="row row-3">
-    <div class="field">
-        <label for="{{ $f('city') }}">City</label>
-        <input class="input" id="{{ $f('city') }}" name="{{ $f('city') }}" value="{{ old($f('city')) }}" required maxlength="80">
-        @error($f('city'))<div class="err">{{ $message }}</div>@enderror
-    </div>
-    <div class="field">
-        <label for="{{ $f('state') }}">State / region</label>
-        <input class="input" id="{{ $f('state') }}" name="{{ $f('state') }}" value="{{ old($f('state')) }}" maxlength="40">
-    </div>
-    <div class="field">
-        <label for="{{ $f('postcode') }}">ZIP / postcode</label>
-        <input class="input" id="{{ $f('postcode') }}" name="{{ $f('postcode') }}" value="{{ old($f('postcode')) }}" maxlength="20">
-    </div>
+<div class="fl-row">
+    @if ($sender)
+        @include('site._fl', ['name' => 'sender_email', 'label' => 'Email', 'type' => 'email', 'auto' => 'email'])
+    @endif
+    @include('site._fl', ['name' => $f('phone'), 'label' => 'Phone', 'required' => true, 'max' => 40, 'mode' => 'tel', 'auto' => $sender ? 'tel' : 'off'])
 </div>
-<div class="row row-2">
-    <div class="field">
-        <label for="{{ $f('country') }}">Country</label>
-        <select class="input" id="{{ $f('country') }}" name="{{ $f('country') }}" required>
-            @foreach ($countries as $code => $name)
-                <option value="{{ $code }}" @selected(old($f('country'), 'US') === $code)>{{ $name }}</option>
-            @endforeach
-        </select>
-        @error($f('country'))<div class="err">{{ $message }}</div>@enderror
-    </div>
-    <div class="field">
-        <label for="{{ $f('phone') }}">Phone</label>
-        <input class="input" id="{{ $f('phone') }}" name="{{ $f('phone') }}" value="{{ old($f('phone')) }}" required maxlength="40" inputmode="tel" autocomplete="{{ $p === 'sender' ? 'tel' : 'off' }}">
-        @error($f('phone'))<div class="err">{{ $message }}</div>@enderror
-    </div>
+@include('site._fl', ['name' => $f('address'), 'label' => 'Street Address', 'required' => true, 'max' => 200, 'class' => 'fl-full'])
+<div class="fl-row fl-row3">
+    @include('site._fl', ['name' => $f('city'), 'label' => 'City', 'required' => true, 'max' => 80])
+    @include('site._fl', ['name' => $f('state'), 'label' => 'State / Region', 'max' => 40])
+    @include('site._fl', ['name' => $f('postcode'), 'label' => 'ZIP / Postcode', 'max' => 20])
 </div>

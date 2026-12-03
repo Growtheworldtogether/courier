@@ -42,7 +42,7 @@
             <p class="track-help">Can't find your tracking number? <a href="#help">Get Help</a></p>
             <div class="track-links">
                 <a href="{{ route('shipping') }}#create">@include('site._solid', ['name' => 'box'])Create a Shipment</a>
-                <a href="{{ route('shipping') }}#options">@include('site._solid', ['name' => 'clock'])Delivery Times</a>
+                <a href="{{ route('services') }}#delivery">@include('site._solid', ['name' => 'clock'])Delivery Times</a>
                 <a href="#help">@include('site._solid', ['name' => 'help'])Get Support</a>
             </div>
         </div>

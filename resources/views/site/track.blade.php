@@ -14,7 +14,7 @@
             </div>
             <div class="lookup-links">
                 <a class="link" href="{{ route('shipping') }}#create">Create a Shipment</a>
-                <a class="link" href="{{ route('shipping') }}#options">Delivery Times</a>
+                <a class="link" href="{{ route('services') }}#delivery">Delivery Times</a>
                 <a class="link" href="{{ route('home') }}#help">Help</a>
             </div>
         </form>

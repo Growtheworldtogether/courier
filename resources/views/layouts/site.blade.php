@@ -61,7 +61,7 @@
                     <ul>
                         <li><a href="{{ route('track') }}">Track a Package</a></li>
                         <li><a href="{{ route('home') }}#help">Shipping Questions</a></li>
-                        <li><a href="{{ route('shipping') }}#options">Delivery Times</a></li>
+                        <li><a href="{{ route('services') }}#delivery">Delivery Times</a></li>
                         <li><a href="{{ route('track') }}#safe">Protect Against Fraud</a></li>
                     </ul>
                 </div>
@@ -71,8 +71,8 @@
                 <div class="foot-body">
                     <ul>
                         <li><a href="{{ route('shipping') }}#create">Create a Shipment</a></li>
-                        <li><a href="{{ route('shipping') }}#options">Domestic Shipping</a></li>
-                        <li><a href="{{ route('shipping') }}#options">International Shipping</a></li>
+                        <li><a href="{{ route('services') }}#domestic">Domestic Shipping</a></li>
+                        <li><a href="{{ route('services') }}#international">International Shipping</a></li>
                         <li><a href="{{ route('shipping') }}#create">Schedule a Pickup</a></li>
                     </ul>
                 </div>
