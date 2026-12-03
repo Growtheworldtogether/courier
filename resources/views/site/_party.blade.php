@@ -22,5 +22,5 @@
 <div class="fl-row fl-row3">
     @include('site._fl', ['name' => $f('city'), 'label' => 'City', 'required' => true, 'max' => 80])
     @include('site._fl', ['name' => $f('state'), 'label' => 'State / Region', 'max' => 40])
-    @include('site._fl', ['name' => $f('postcode'), 'label' => 'ZIP / Postcode', 'max' => 20])
+    @include('site._fl', ['name' => $f('postcode'), 'label' => 'ZIP Code', 'required' => old($f('country'), 'US') === 'US', 'max' => 20, 'mode' => 'numeric'])
 </div>

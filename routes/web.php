@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Storage;
 
 Route::get('/', [SiteController::class, 'home'])->name('home');
 Route::get('/shipping', [SiteController::class, 'shipping'])->name('shipping');
+Route::get('/shipping/quote', [SiteController::class, 'quote'])->middleware('throttle:60,1')->name('shipping.quote');
 Route::post('/shipping', [SiteController::class, 'storeShipment'])->middleware('throttle:shipment-requests')->name('shipping.store');
 Route::get('/services', [SiteController::class, 'services'])->name('services');
 Route::get('/track', [SiteController::class, 'track'])->middleware('throttle:60,1')->name('track');
@@ -66,6 +67,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('settings/services/{service}', [SettingsController::class, 'saveService'])->name('settings.services.update');
         Route::get('settings/rates', [SettingsController::class, 'rates'])->name('settings.rates');
         Route::post('settings/rates', [SettingsController::class, 'saveRates']);
+        Route::post('settings/rates/sources', [SettingsController::class, 'saveRateSources'])->name('settings.rates.sources');
+        Route::post('settings/rates/import', [SettingsController::class, 'importRates'])->name('settings.rates.import');
         Route::get('settings/payments', [SettingsController::class, 'payments'])->name('settings.payments');
         Route::post('settings/payments', [SettingsController::class, 'savePayment']);
     });

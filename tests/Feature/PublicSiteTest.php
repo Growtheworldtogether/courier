@@ -17,9 +17,9 @@ class PublicSiteTest extends TestCase
     private function request(array $over = []): array
     {
         return array_merge([
-            'service' => 'dom_accelerated', 't' => time() - 60,
-            'sender_name' => 'Ada Obi', 'sender_phone' => '404 555 0101', 'sender_address' => 'Ponce de Leon Ave', 'sender_city' => 'Atlanta', 'sender_state' => 'GA', 'sender_country' => 'US',
-            'receiver_name' => 'Tom Reed', 'receiver_phone' => '313 555 0199', 'receiver_address' => 'Woodward Ave', 'receiver_city' => 'Detroit', 'receiver_state' => 'MI', 'receiver_country' => 'US',
+            'service' => 'dom_same_day', 't' => time() - 60,
+            'sender_name' => 'Ada Obi', 'sender_phone' => '404 555 0101', 'sender_address' => 'Ponce de Leon Ave', 'sender_city' => 'Atlanta', 'sender_state' => 'GA', 'sender_postcode' => '30301', 'sender_country' => 'US',
+            'receiver_name' => 'Tom Reed', 'receiver_phone' => '313 555 0199', 'receiver_address' => 'Woodward Ave', 'receiver_city' => 'Detroit', 'receiver_state' => 'MI', 'receiver_postcode' => '48201', 'receiver_country' => 'US',
             'pieces' => 1, 'weight_lb' => 4, 'contents' => 'Books', 'handover' => 'pickup',
         ], $over);
     }

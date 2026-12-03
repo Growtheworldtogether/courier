@@ -684,3 +684,5 @@ textarea.fl-input { height: auto; padding-top: 24px; resize: vertical; min-heigh
 .check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--teal); flex: 0 0 auto; }
 .check.is-bad { outline: 2px solid #b42318; outline-offset: 6px; }
 @media (max-width: 760px) { .pay-box dl { grid-template-columns: 1fr; gap: 0; } .pay-box dd { margin-bottom: 8px; } }
+
+.service-pick .price.muted-price { font-size: 13px; font-weight: 500; color: var(--muted); }

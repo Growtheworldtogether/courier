@@ -44,7 +44,7 @@
 
                 <section class="sc">
                     <h2>Packaging</h2>
-                    <p class="sc-note">For the most accurate pricing, give us the weight and all three measurements. We confirm the final price when the package reaches us.</p>
+                    <p class="sc-note">Weight is for the whole shipment. Length, width and height are for one package. We confirm the final price when the package reaches us.</p>
                     <div class="box-art" aria-hidden="true">
                         <svg viewBox="0 0 320 210" width="320" height="210" role="img">
                             <polygon points="70,70 150,28 232,70 150,112" fill="#e0a43c"/>
@@ -168,40 +168,36 @@
     var from = $('sender_country'), to = $('receiver_country');
     var options = document.querySelectorAll('#service-pick label');
     var cname = function (sel) { return sel.options[sel.selectedIndex].text; };
-    var RATES = @json($rates), ZONE = @json($zoneOf);
+    var QUOTE_URL = @json(route('shipping.quote'));
+    var QUOTES = {}, qSeq = 0;
     var money = function (n) { return '$' + n.toFixed(2); };
-    function zoneNow() {
-        var f = from.value, t = to.value;
-        if (f === 'US' && t === 'US') return 'domestic';
-        return ZONE[f === 'US' ? t : f] || 'world';
-    }
-    function quote(code) {
-        var r = RATES[code] && RATES[code][zoneNow()];
-        if (!r) return null;
-        var w = parseFloat($('weight_lb').value) || 0, pcs = Math.max(1, parseInt($('pieces').value, 10) || 1);
-        var l = parseFloat($('length_in').value), wd = parseFloat($('width_in').value), h = parseFloat($('height_in').value);
-        var dim = (l && wd && h) ? (l * wd * h / 139) * pcs : 0;
-        var bill = Math.max(1, Math.ceil(Math.max(w, dim)));
-        return Math.round((r[0] + r[1] * bill) * 100) / 100;
+    function quote(code) { var q = QUOTES[code]; return q && q.state === 'ok' ? q.price : null; }
+    function unavailable(code) { var q = QUOTES[code]; return !!q && q.state === 'unavailable'; }
+    function fetchQuotes(done) {
+        var w = parseFloat($('weight_lb').value);
+        if (!w) { QUOTES = {}; prices(); summary(); if (done) done(); return; }
+        var u = new URLSearchParams({ from: from.value, to: to.value, from_zip: $('sender_postcode').value, to_zip: $('receiver_postcode').value,
+            weight: w, pieces: $('pieces').value || 1, l: $('length_in').value, w: $('width_in').value, h: $('height_in').value });
+        ['from_zip', 'to_zip', 'l', 'w', 'h'].forEach(function (k) { if (!u.get(k)) u.delete(k); });
+        var seq = ++qSeq;
+        fetch(QUOTE_URL + '?' + u.toString(), { headers: { Accept: 'application/json' } })
+            .then(function (r) { return r.ok ? r.json() : {}; })
+            .catch(function () { return {}; })
+            .then(function (j) { if (seq !== qSeq) return; QUOTES = j || {}; prices(); summary(); if (done) done(); });
     }
     function prices() {
-        options.forEach(function (l) {
-            var q = quote(l.dataset.code), el = l.querySelector('.price');
-            el.textContent = q === null ? '' : money(q);
-            l.classList.toggle('has-price', q !== null);
-        });
-    }
-
-    function sync() {
         var region = from.value !== to.value ? 'international' : 'domestic';
         options.forEach(function (l) {
-            var show = l.dataset.region === region;
+            var code = l.dataset.code, q = QUOTES[code], el = l.querySelector('.price');
+            var show = l.dataset.region === region && !unavailable(code);
             l.hidden = !show;
             var input = l.querySelector('input');
             if (!show && input.checked) input.checked = false;
+            el.textContent = q && q.state === 'ok' ? money(q.price) : (q && q.state === 'on_request' ? 'Price on request' : '');
+            el.classList.toggle('muted-price', !!q && q.state === 'on_request');
         });
-        prices(); summary();
     }
+    function sync() { prices(); summary(); }
     function summary() {
         var chosen = document.querySelector('#service-pick input:checked');
         var w = $('weight_lb').value, p = $('pieces').value || 1;
@@ -220,7 +216,15 @@
         $('sum-list').hidden = !any;
         $('sum-empty').hidden = any;
     }
-    from.addEventListener('change', sync); to.addEventListener('change', sync);
+    function zipRule(sel, zipId) {
+        var us = sel.value === 'US', z = $(zipId);
+        z.required = us;
+        z.nextElementSibling.textContent = (us ? 'ZIP Code' : 'Postal Code') + (us ? '*' : '');
+        z.maxLength = us ? 10 : 20;
+    }
+    zipRule(from, 'sender_postcode'); zipRule(to, 'receiver_postcode');
+    from.addEventListener('change', function () { zipRule(from, 'sender_postcode'); sync(); });
+    to.addEventListener('change', function () { zipRule(to, 'receiver_postcode'); sync(); });
     document.getElementById('create').addEventListener('input', function () { prices(); summary(); });
     document.getElementById('create').addEventListener('change', function () { prices(); summary(); });
     sync();
@@ -235,6 +239,7 @@
         stepEls.forEach(function (el) { el.hidden = Number(el.dataset.step) !== n; });
         dots.forEach(function (li, i) { li.classList.toggle('on', i + 1 === n); li.classList.toggle('done', i + 1 < n); });
         $('sn').textContent = n; $('sname').textContent = names[n - 1];
+        if (n === 2) fetchQuotes();
         if (n === 4) pay();
         if (n === 5) review();
         if (scroll !== false) top.scrollIntoView({ behavior: 'smooth', block: 'start' });

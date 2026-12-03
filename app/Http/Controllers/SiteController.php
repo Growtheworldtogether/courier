@@ -4,14 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Charge;
 use App\Models\PaymentMethod;
-use App\Models\Rate;
 use App\Models\Service;
 use App\Models\Shipment;
 use App\Support\Countries;
 use App\Support\Mover;
 use App\Support\RoutePlanner;
 use App\Support\TrackingNumber;
-use App\Support\Zones;
+use App\Support\Pricing;
+use App\Support\ZipZones;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -77,10 +77,27 @@ class SiteController extends Controller
         return view('site.shipping', [
             'services' => Service::active()->get(),
             'countries' => Countries::all(),
-            'rates' => Rate::query()->get()->groupBy('service_code')->map(fn ($g) => $g->mapWithKeys(fn ($r) => [$r->zone => [(float) $r->base, (float) $r->per_lb]])),
-            'zoneOf' => collect(Countries::all())->keys()->mapWithKeys(fn ($c) => [$c => Zones::ofCountry($c)]),
             'methods' => PaymentMethod::query()->where('enabled', true)->orderBy('sort')->get(),
         ]);
+    }
+
+    /** Prices every active service for a route and weight; the shipping form calls this as the customer fills it in. */
+    public function quote(Request $request)
+    {
+        $q = $request->validate([
+            'from' => ['required', 'string', 'size:2'], 'to' => ['required', 'string', 'size:2'],
+            'from_zip' => ['nullable', 'string', 'max:12'], 'to_zip' => ['nullable', 'string', 'max:12'],
+            'weight' => ['required', 'numeric', 'min:0.1', 'max:50000'], 'pieces' => ['nullable', 'integer', 'min:1', 'max:99'],
+            'l' => ['nullable', 'numeric', 'min:0', 'max:1000'], 'w' => ['nullable', 'numeric', 'min:0', 'max:1000'], 'h' => ['nullable', 'numeric', 'min:0', 'max:1000'],
+        ]);
+
+        $out = [];
+        foreach (Service::active()->get() as $svc) {
+            $out[$svc->code] = Pricing::quote($svc, $q['from'], $q['to'], $q['from_zip'] ?? null, $q['to_zip'] ?? null, (float) $q['weight'], (int) ($q['pieces'] ?? 1),
+                isset($q['l']) ? (float) $q['l'] : null, isset($q['w']) ? (float) $q['w'] : null, isset($q['h']) ? (float) $q['h'] : null);
+        }
+
+        return response()->json($out);
     }
 
     public function storeShipment(Request $request)
@@ -98,10 +115,10 @@ class SiteController extends Controller
             'sender_name' => $text(120, true), 'sender_company' => $text(120), 'sender_phone' => $text(40, true),
             'sender_email' => ['nullable', 'email', 'max:120'],
             'sender_address' => $text(200, true), 'sender_city' => $text(80, true), 'sender_state' => $text(40),
-            'sender_postcode' => $text(20), 'sender_country' => $country,
+            'sender_postcode' => ['required_if:sender_country,US', 'nullable', 'string', 'max:20'], 'sender_country' => $country,
             'receiver_name' => $text(120, true), 'receiver_company' => $text(120), 'receiver_phone' => $text(40, true),
             'receiver_address' => $text(200, true), 'receiver_city' => $text(80, true), 'receiver_state' => $text(40),
-            'receiver_postcode' => $text(20), 'receiver_country' => $country,
+            'receiver_postcode' => ['required_if:receiver_country,US', 'nullable', 'string', 'max:20'], 'receiver_country' => $country,
             'pieces' => ['required', 'integer', 'min:1', 'max:99'],
             'weight_lb' => ['required', 'numeric', 'min:0.1', 'max:50000'],
             'length_in' => ['nullable', 'numeric', 'min:0', 'max:1000'],
@@ -112,6 +129,12 @@ class SiteController extends Controller
             'handover' => ['required', Rule::in(['dropoff', 'pickup'])],
             'notes' => $text(500),
         ], [], ['sender_phone' => 'sender phone', 'receiver_phone' => 'receiver phone']);
+
+        foreach (['sender', 'receiver'] as $side) {
+            if ($data[$side.'_country'] === 'US' && ! ZipZones::normalise($data[$side.'_postcode'] ?? null)) {
+                throw ValidationException::withMessages([$side.'_postcode' => 'Enter a 5-digit ZIP code.']);
+            }
+        }
 
         $service = Service::query()->where('code', $data['service'])->first();
         $international = $data['sender_country'] !== $data['receiver_country'];
@@ -127,8 +150,12 @@ class SiteController extends Controller
             throw ValidationException::withMessages(['weight_lb' => "{$service->name} is for shipments of {$service->min_weight_lb} lbs or more."]);
         }
 
-        $price = Rate::quote($data['service'], $data['sender_country'], $data['receiver_country'], (float) $data['weight_lb'], (int) $data['pieces'],
+        $quote = Pricing::quote($service, $data['sender_country'], $data['receiver_country'], $data['sender_postcode'] ?? null, $data['receiver_postcode'] ?? null, (float) $data['weight_lb'], (int) $data['pieces'],
             isset($data['length_in']) ? (float) $data['length_in'] : null, isset($data['width_in']) ? (float) $data['width_in'] : null, isset($data['height_in']) ? (float) $data['height_in'] : null);
+        if ($quote['state'] === 'unavailable') {
+            throw ValidationException::withMessages(['service' => "{$service->name} is not available for this shipment. Please choose another delivery option."]);
+        }
+        $price = $quote['price'];
         if ($price !== null && ! $request->boolean('accept')) {
             throw ValidationException::withMessages(['accept' => 'Please confirm you understand how payment works.']);
         }

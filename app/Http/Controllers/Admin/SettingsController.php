@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\PaymentMethod;
 use App\Models\Rate;
+use App\Support\RateImporter;
 use App\Models\Service;
 use App\Models\Setting;
 use App\Support\TrackingNumber;
 use App\Support\Zones;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Storage;
 
 class SettingsController extends Controller
@@ -66,6 +68,11 @@ class SettingsController extends Controller
         return view('admin.settings.rates', [
             'services' => Service::query()->orderBy('sort')->get(),
             'rates' => Rate::query()->get()->keyBy(fn ($r) => $r->service_code.'|'.$r->zone),
+            'counts' => [
+                'rates' => \DB::table('rate_rows')->count(),
+                'zones' => \DB::table('country_zones')->distinct()->count('country'),
+                'zip3' => \DB::table('zip3')->count(),
+            ],
         ]);
     }
 
@@ -102,6 +109,48 @@ class SettingsController extends Controller
         }
 
         return back()->with('ok', 'Rates saved.');
+    }
+
+    public function saveRateSources(Request $request)
+    {
+        $request->validate([
+            'src' => ['array'],
+            'src.*.table' => ['nullable', Rule::in(array_keys(RateImporter::TABLES))],
+            'src.*.group' => ['nullable', Rule::in(RateImporter::GROUPS)],
+            'src.*.surcharge' => ['nullable', 'numeric', 'min:0', 'max:100000'],
+        ]);
+
+        foreach (Service::query()->get() as $service) {
+            $row = $request->input('src.'.$service->code);
+            if (! is_array($row)) {
+                continue;
+            }
+            $table = $row['table'] ?? null;
+            $isUps = $table !== null && $table !== '';
+            $service->update([
+                'rate_table' => $isUps ? $table : null,
+                'rate_group' => $isUps && $service->region === 'international' ? ($row['group'] ?? null) : null,
+                'rate_surcharge' => $isUps ? ($row['surcharge'] ?? 0) ?: 0 : 0,
+            ]);
+        }
+
+        return back()->with('ok', 'Pricing sources saved.');
+    }
+
+    public function importRates(Request $request)
+    {
+        $request->validate([
+            'kind' => ['required', Rule::in(['rates', 'zones', 'zip3'])],
+            'file' => ['required', 'file', 'mimes:csv,txt', 'max:8192'],
+        ]);
+
+        try {
+            $n = RateImporter::{$request->input('kind')}($request->file('file')->getRealPath());
+        } catch (\InvalidArgumentException $e) {
+            return back()->withErrors(['file' => $e->getMessage()]);
+        }
+
+        return back()->with('ok', number_format($n).' rows loaded.');
     }
 
     public function services()
