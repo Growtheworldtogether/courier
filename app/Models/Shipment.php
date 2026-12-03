@@ -113,6 +113,18 @@ class Shipment extends Model
         return static::place($this->receiver_city, $this->receiver_state, $this->receiver_country);
     }
 
+    /** The recipient's local time zone, e.g. America/Chicago. */
+    public function recipientTimezone(): string
+    {
+        return \App\Support\Timezones::for($this->receiver_country, $this->receiver_state);
+    }
+
+    /** A stored (UTC) moment shown on the recipient's clock. */
+    public function localTime(?\Carbon\CarbonInterface $at): ?\Carbon\Carbon
+    {
+        return $at ? \Carbon\Carbon::instance($at)->timezone($this->recipientTimezone()) : null;
+    }
+
     /** "Atlanta, GA, US" or "London, GB" */
     public static function place(?string $city, ?string $state, ?string $country): string
     {

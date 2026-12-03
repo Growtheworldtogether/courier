@@ -80,7 +80,7 @@
                     <form class="edit-form" method="post" action="{{ route('admin.shipments.events.store', $s) }}">
                         @csrf
                         <div class="cols cols-2">
-                            <div class="field"><label>Date and time</label><input class="input input-sm" type="datetime-local" name="occurred_at" value="{{ $dt(now()) }}" required></div>
+                            <div class="field"><label>Date and time (UTC)</label><input class="input input-sm" type="datetime-local" name="occurred_at" value="{{ $dt(now()) }}" required></div>
                             <div class="field"><label>Status</label>{!! $statusSelect('status', $s->isHeld() ? 'on_hold' : $s->status) !!}</div>
                         </div>
                         <div class="field"><label>Location</label><input class="input input-sm" name="location" maxlength="120" placeholder="e.g. Atlanta, GA, US"></div>

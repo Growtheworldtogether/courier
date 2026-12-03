@@ -157,6 +157,32 @@ class PublicSiteTest extends TestCase
         $this->get('/')->assertSee('Snow may delay deliveries.')->assertSee('aria-label="1 alert"', false)->assertSee('Seattle Shop, 4 Pike St, Seattle, WA')->assertSee('ZIP code, city or state')->assertDontSee('Georgia only');
     }
 
+    public function test_recipient_time_zone_is_picked_from_country_and_state(): void
+    {
+        $this->assertSame('America/Chicago', \App\Support\Timezones::for('US', 'TX'));
+        $this->assertSame('America/Los_Angeles', \App\Support\Timezones::for('us', 'wa'));
+        $this->assertSame('America/Phoenix', \App\Support\Timezones::for('US', 'AZ'));
+        $this->assertSame('America/Vancouver', \App\Support\Timezones::for('CA', 'BC'));
+        $this->assertSame('Africa/Lagos', \App\Support\Timezones::for('NG'));
+        $this->assertSame('Europe/London', \App\Support\Timezones::for('GB'));
+        $this->assertSame('UTC', \App\Support\Timezones::for(null));
+    }
+
+    public function test_package_history_uses_the_recipient_time_zone(): void
+    {
+        $s = $this->shipment();
+        $s->update(['receiver_country' => 'US', 'receiver_state' => 'TX']);
+        $s->events()->update(['occurred_at' => '2026-01-15 18:30:00']);
+        $this->get('/track/'.$s->tracking_number)->assertOk()->assertSee('12:30 PM')->assertDontSee('6:30 PM')->assertSee('(CST)');
+        $s->update(['receiver_country' => 'GB', 'receiver_state' => null]);
+        $this->get('/track/'.$s->tracking_number)->assertSee('6:30 PM')->assertSee('(GMT)');
+    }
+
+    public function test_footer_has_no_branding_hint_or_address_line(): void
+    {
+        $this->get('/')->assertOk()->assertDontSee('Add your links in Branding settings')->assertDontSee('footer-note', false);
+    }
+
     public function test_unknown_pages_show_the_styled_not_found_page(): void
     {
         $this->get('/no-such-page')->assertNotFound()->assertSee("We Can't Find That Page", false)->assertSee('Back on Track');

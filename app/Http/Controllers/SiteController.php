@@ -75,7 +75,7 @@ class SiteController extends Controller
             $rows[] = [
                 'label' => $shipment->tracking_number, 'found' => true, 'status' => static::headline($shipment),
                 'update' => $latest ? $latest->description : null,
-                'when' => $latest?->occurred_at,
+                'when' => $shipment->localTime($latest?->occurred_at),
             ];
         }
 

@@ -6,6 +6,9 @@
     $steps = ['Label Created', 'We Have Your Package', 'On the Way', 'Out for Delivery', 'Delivery'];
     $n = [0, 1, 1, 2, 3, 4][$step];   // our six internal stages shown as UPS's five
     $latest = $s->events->first();
+    $at = fn ($d) => $s->localTime($d);
+    $deliveredAt = $at($s->delivered_at);
+    $latestAt = $at($latest?->occurred_at);
     $country = fn ($c) => \App\Support\RoutePlanner::countryName($c);
     $place = fn ($loc) => $loc ? preg_replace_callback('/, ([A-Z]{2})$/', fn ($m) => ', '.$country($m[1]), $loc) : null;
 @endphp
@@ -37,7 +40,7 @@
 
                         @if ($s->delivered_at)
                             <div class="td-label td-gap">Delivered On</div>
-                            <div class="td-date">{{ $s->delivered_at->isToday() ? 'Today, ' : '' }}{{ $s->delivered_at->format('l, F d \a\t g:i A') }}</div>
+                            <div class="td-date">{{ $deliveredAt->isToday() ? 'Today, ' : '' }}{{ $deliveredAt->format('l, F d \a\t g:i A') }}</div>
                         @elseif ($s->isRequest())
                             <div class="td-label td-gap">Next Step</div>
                             <div class="td-date">Waiting for your package to reach us</div>
@@ -50,7 +53,7 @@
                         @endif
 
                         @if ($latest && ! $s->isRequest())
-                            <div class="td-loc">Last Location:<b>{{ $place($latest->location) ?? '—' }}, {{ $latest->occurred_at->format('m/d/Y, g:i A') }}</b></div>
+                            <div class="td-loc">Last Location:<b>{{ $place($latest->location) ?? '—' }}, {{ $latestAt->format('m/d/Y, g:i A') }}</b></div>
                         @endif
 
                         @unless ($s->isRequest())
@@ -80,11 +83,11 @@
 
                         <div class="td-toggle"><button type="button" class="link-btn" id="hist-toggle" aria-expanded="false" aria-controls="hist">Show Details <span class="chev" aria-hidden="true"></span></button></div>
                         <div id="hist" hidden>
-                        <div class="hist-head"><h3>Package History</h3><span class="muted" style="font-size: 14px">Times shown in Atlanta time</span></div>
+                        <div class="hist-head"><h3>Package History</h3><span class="muted" style="font-size: 14px">Times shown in the recipient's local time ({{ $latestAt?->format('T') ?? $at(now())->format('T') }})</span></div>
                             <ul class="hist">
                                 @foreach ($s->events as $e)
                                     <li>
-                                        <div class="d">{{ $e->occurred_at->format('m/d/Y') }}<br>{{ $e->occurred_at->format('g:i A') }}</div>
+                                        <div class="d">{{ $at($e->occurred_at)->format('m/d/Y') }}<br>{{ $at($e->occurred_at)->format('g:i A') }}</div>
                                         <div class="w">
                                             @if ($loop->first || $e->status !== $s->events[$loop->index - 1]->status)<b>{{ ['requested' => 'Request Received', 'booked' => 'Label Created', 'picked_up' => 'Picked Up', 'in_transit' => 'On the Way', 'customs' => 'In Customs', 'out_for_delivery' => 'Out for Delivery', 'delivered' => 'Delivered', 'on_hold' => 'On Hold', 'exception' => 'Delivery Exception'][$e->status] ?? '' }}</b>@endif
                                             <span>{{ $e->description }}</span>

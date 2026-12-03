@@ -142,10 +142,7 @@
                             </li>
                         @endforeach
                     </ul>
-                    @unless ($socials)<p class="footer-note">Add your links in Branding settings.</p>@endunless
                     <div class="footer-contact">
-                        <span>{{ $brand['brand_address'] ?: 'Atlanta, GA' }}</span>
-                        @if ($brand['brand_hours'])<span>{{ $brand['brand_hours'] }}</span>@endif
                         @if ($phoneHref)<span><a href="{{ $phoneHref }}">{{ $brand['brand_phone'] }}</a></span>@endif
                         @if ($brand['brand_email'])<span><a href="mailto:{{ $brand['brand_email'] }}">{{ $brand['brand_email'] }}</a></span>@endif
                     </div>
