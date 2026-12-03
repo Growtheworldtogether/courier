@@ -2,8 +2,8 @@
 *::before,
 *::after { box-sizing: border-box; }
 :root {
-    --brand: #14213d;
-    --accent: #f59e0b;
+    --brand: #351c15;
+    --accent: #ffb500;
     --ink: #16191f;
     --muted: #5f6672;
     --line: #e3e6ea;

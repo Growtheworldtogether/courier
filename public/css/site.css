@@ -5,8 +5,8 @@
 *::before,
 *::after { box-sizing: border-box; }
 :root {
-    --brand: #14213d;
-    --accent: #f59e0b;
+    --brand: #351c15;
+    --accent: #ffb500;
     --ink: #121212;
     --body: #333;
     --muted: #5f5f5f;
@@ -162,7 +162,7 @@ select.input { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg
 .faq details p { padding: 0 18px 24px; max-width: 860px; }
 
 /* Footer: dark brown, UPS style */
-.footer { background: #2b1d10; color: rgba(255,255,255,.72); padding: 64px 0 34px; }
+.footer { background: var(--brand); color: rgba(255,255,255,.72); padding: 64px 0 34px; }
 .footer-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
 .footer h4 { color: #fff; font-size: 21px; font-weight: 500; margin-bottom: 36px; }
 .foot-head { color: #fff; font-size: 21px; font-weight: 500; margin: 0 0 36px; }

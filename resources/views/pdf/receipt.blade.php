@@ -1,6 +1,6 @@
 @php
     $color = $b['brand_color'];
-    $accent = $b['brand_accent'] ?: '#f59e0b';
+    $accent = $b['brand_accent'] ?: '#ffb500';
     $total = (float) $s->shipping_charge + (float) $s->charges->sum('amount');
     $due = (float) $s->charges->where('status', 'unpaid')->sum('amount');
     $dims = $s->length_in ? (float) $s->length_in.' x '.(float) $s->width_in.' x '.(float) $s->height_in.' in' : null;
