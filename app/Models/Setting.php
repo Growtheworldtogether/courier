@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
+
+class Setting extends Model
+{
+    protected $primaryKey = 'key';
+    public $incrementing = false;
+    protected $keyType = 'string';
+    protected $fillable = ['key', 'value'];
+
+    /** Defaults used until the admin saves branding. */
+    public const DEFAULTS = [
+        'brand_name' => 'Your Courier',
+        'brand_legal_name' => 'Your Courier LLC',
+        'brand_tagline' => 'Express, air, ocean and local delivery from Atlanta',
+        'brand_color' => '#14213d',
+        'brand_accent' => '#f59e0b',
+        'brand_logo' => null,
+        'brand_address' => 'Atlanta, GA',
+        'brand_phone' => null,
+        'brand_email' => null,
+        'tracking_prefix' => 'GW',
+    ];
+
+    public static function allValues(): array
+    {
+        return Cache::rememberForever('settings', function () {
+            $saved = static::query()->pluck('value', 'key')->all();
+
+            return array_merge(self::DEFAULTS, array_filter($saved, fn ($v) => $v !== null && $v !== ''));
+        });
+    }
+
+    public static function get(string $key, $default = null)
+    {
+        return static::allValues()[$key] ?? $default;
+    }
+
+    public static function put(array $values): void
+    {
+        foreach ($values as $key => $value) {
+            static::query()->updateOrCreate(['key' => $key], ['value' => $value]);
+        }
+        Cache::forget('settings');
+    }
+}
