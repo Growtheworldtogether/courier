@@ -22,7 +22,6 @@
             @include('site._icon', ['name' => 'box'])
             <h2>Where Is My Tracking Number?</h2>
             <p>It's on your receipt and under the barcode on your label: two letters followed by 16 numbers or letters. Scanning the QR code on the label opens your tracking page directly.</p>
-            <p style="margin-top: 14px">We only ever ask for payment into an account in the name <strong>{{ $brand['brand_legal_name'] }}</strong>. We never ask for gift cards, cryptocurrency or payment to a personal account.</p>
         </div>
     </div>
 </div>

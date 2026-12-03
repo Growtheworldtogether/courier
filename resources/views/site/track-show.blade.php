@@ -116,15 +116,6 @@
                         </div>
                     </div>
                 </div>
-
-                <div class="safe">
-                    @include('site._icon', ['name' => 'lock'])
-                    <div>
-                        <h3>Stay Safe: Avoid Fraud and Scams</h3>
-                        <p>We only ask for payment into an account in the name {{ $brand['brand_legal_name'] }}. Never pay with gift cards or cryptocurrency.</p>
-                    </div>
-                    <a class="btn btn-outline" href="{{ route('track') }}#safe">Tips to Stay Safe</a>
-                </div>
             </div>
 
             <aside class="details">

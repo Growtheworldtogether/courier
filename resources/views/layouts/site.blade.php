@@ -62,7 +62,6 @@
                         <li><a href="{{ route('track') }}">Track a Package</a></li>
                         <li><a href="{{ route('home') }}#help">Shipping Questions</a></li>
                         <li><a href="{{ route('services') }}#delivery">Delivery Times</a></li>
-                        <li><a href="{{ route('track') }}#safe">Protect Against Fraud</a></li>
                     </ul>
                 </div>
             </div>
@@ -123,7 +122,6 @@
             <div class="foot-body">
                 <div class="footer-legal">
                     <span><a href="{{ route('home') }}">Home</a></span>
-                    <span><a href="{{ route('track') }}#safe">Protect Against Fraud</a></span>
                     <span><a href="{{ route('shipping') }}#create">Ship Now</a></span>
                     <span><a href="{{ route('track') }}">Tracking</a></span>
                 </div>

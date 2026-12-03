@@ -18,7 +18,6 @@
         ['How do I pay for my shipment?', 'You pay when we receive your package at one of our drop-off locations or when our driver picks it up. Duties and taxes for international shipments are shown on your tracking page if they are due.'],
         ['Can you pick up from my home or business?', 'Yes. Choose "Pick it up from me" when you create your shipment and we\'ll call you to arrange a time.'],
         ['Do you deliver on Saturdays?', 'Saturday delivery is available with Worldwide Standard for most regions, and our local drivers run Saturday deliveries across metro Atlanta.'],
-        ['How do I know a message is really from us?', 'We will only ask you to pay into an account in the name '.$brand['brand_legal_name'].'. We never ask for gift cards, cryptocurrency or payment to a personal account.'],
     ];
 @endphp
 @section('content')

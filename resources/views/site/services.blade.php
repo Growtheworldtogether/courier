@@ -15,7 +15,6 @@
         ['Pickup From Your Door', 'Tell us when you are ready and we call to arrange a collection time.'],
         ['Customs Paperwork', 'Tell us what is inside and where it is going; we prepare the export documents with you.'],
         ['Tracked End to End', 'Every shipment gets its own tracking number and page, and the QR code on your label opens it.'],
-        ['Pay Into Our Account Only', 'We only ever ask for payment into an account in the name of '.$brand['brand_legal_name'].'.'],
     ];
     $handling = [
         ['Bulk & Freight', 'Shipments of 150 lbs. or more are handled by arrangement, including pallets.'],
@@ -28,7 +27,6 @@
         ['Create a Shipment', route('shipping').'#create'],
         ['Where Is My Tracking Number?', route('track').'#safe'],
         ['Schedule a Pickup', route('shipping').'#create'],
-        ['Protect Against Fraud', route('track').'#safe'],
         ['Shipping Questions', route('home').'#help'],
     ];
 @endphp
