@@ -143,12 +143,14 @@
                 </form>
             </div>
             <div class="card-b">
+                <datalist id="stop-hold-reasons">@foreach ($holdReasons as $r)<option value="{{ $r }}">@endforeach</datalist>
                 <ul class="route">
                     @foreach ($s->stops as $st)
                         <li @class(['done' => $st->reached_at, 'next' => $nextStop && $nextStop->id === $st->id])>
                             <span class="tick"></span>
                             <div>
                                 <div class="r-desc">{{ $st->description }}</div>
+                                @if ($st->hold_reason && ! $st->reached_at)<div class="small"><span class="chip chip-on_hold">Will go on hold here</span> {{ $st->hold_reason }}</div>@endif
                                 <div class="small muted">{{ $st->location }} · {{ $st->reached_at ? 'reached '.$lt($st->reached_at)->format('M j, g:i a') : 'planned '.$lt($st->planned_at)->format('M j, g:i a') }}</div>
                                 @unless ($st->reached_at)
                                 <details class="edit">
@@ -161,6 +163,11 @@
                                         </div>
                                         <div class="field"><label>Location</label><input class="input input-sm" name="location" maxlength="120" value="{{ $st->location }}" required></div>
                                         <div class="field"><label>Update shown</label><input class="input input-sm" name="description" maxlength="200" value="{{ $st->description }}" required></div>
+                                        <div class="field hold-plan">
+                                            <label>Put on hold when it reaches this stop <span class="muted">(optional)</span></label>
+                                            <input class="input input-sm" name="hold_reason" list="stop-hold-reasons" maxlength="160" value="{{ $st->hold_reason }}" placeholder="Reason, or leave empty for no hold">
+                                            <textarea class="input" name="hold_instructions" maxlength="1500" rows="2" placeholder="What the recipient is told and what they need to do">{{ $st->hold_instructions }}</textarea>
+                                        </div>
                                         <button class="btn btn-sm btn-primary" type="submit">Save stop</button>
                                     </form>
                                     <form method="post" action="{{ route('admin.shipments.stops.destroy', [$s, $st]) }}" data-confirm="Remove this stop from the route?" style="margin-top: 8px">
@@ -185,6 +192,11 @@
                         </div>
                         <div class="field"><label>Location</label><input class="input input-sm" name="location" maxlength="120" required></div>
                         <div class="field"><label>Update shown</label><input class="input input-sm" name="description" maxlength="200" required placeholder="e.g. Arrived at regional facility"></div>
+                        <div class="field hold-plan">
+                            <label>Put on hold when it reaches this stop <span class="muted">(optional)</span></label>
+                            <input class="input input-sm" name="hold_reason" list="stop-hold-reasons" maxlength="160" placeholder="Reason, or leave empty for no hold">
+                            <textarea class="input" name="hold_instructions" maxlength="1500" rows="2" placeholder="What the recipient is told and what they need to do"></textarea>
+                        </div>
                         <div class="field">
                             <label>Place it before</label>
                             <select class="input input-sm" name="before_stop">

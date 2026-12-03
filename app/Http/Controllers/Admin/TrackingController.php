@@ -166,6 +166,7 @@ class TrackingController extends Controller
 
     public function rebuild(Shipment $shipment)
     {
+        $holds = $shipment->stops()->whereNull('reached_at')->whereNotNull('hold_reason')->get()->keyBy('description');
         $shipment->stops()->whereNull('reached_at')->delete();
         $reached = $shipment->stops()->whereNotNull('reached_at')->pluck('description')->all();
         $position = (int) $shipment->stops()->max('position') + 1;
@@ -174,7 +175,8 @@ class TrackingController extends Controller
             if (in_array($stop['description'], $reached, true)) {
                 continue;
             }
-            $shipment->stops()->create([...$stop, 'position' => $position++]);
+            $hold = $holds->get($stop['description']);   // holds set up in advance carry over to the redrawn stops
+            $shipment->stops()->create([...$stop, 'position' => $position++, 'hold_reason' => $hold?->hold_reason, 'hold_instructions' => $hold?->hold_instructions]);
         }
 
         return back()->with('ok', 'Remaining route redrawn from now.');
@@ -201,8 +203,13 @@ class TrackingController extends Controller
             'location' => ['required', 'string', 'max:120'],
             'status' => ['required', Rule::in(array_keys(Shipment::STATUSES))],
             'description' => ['required', 'string', 'max:200'],
+            'hold_reason' => ['nullable', 'string', 'max:160'],
+            'hold_instructions' => ['nullable', 'string', 'max:1500'],
         ]);
         $data['planned_at'] = Carbon::parse($data['planned_at'], $shipment->recipientTimezone())->utc();
+        if (blank($data['hold_reason'] ?? null) || $data['status'] === 'delivered') {
+            $data['hold_reason'] = $data['hold_instructions'] = null;   // no hold, and a delivered stop cannot hold
+        }
 
         return $data;
     }

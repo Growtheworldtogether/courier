@@ -242,6 +242,52 @@ class AdminShipmentTest extends TestCase
         $page->assertSee('On hold: Awaiting documents')->assertSee('On hold: Weather delay')->assertSee('Send the invoice copy.')->assertDontSee('Amount Due');
     }
 
+    public function test_a_hold_set_up_in_advance_starts_when_that_stop_is_reached(): void
+    {
+        $s = $this->create(['service' => 'dom_budget']);
+        $this->actingAs($this->admin());
+        $s->stops()->delete();
+        $s->events()->delete();
+        $tz = $s->recipientTimezone();
+        $base = now()->subDays(2);
+        foreach ([['booked', 'Shipment information received'], ['in_transit', 'Arrived at sort facility'], ['in_transit', 'Departed sort facility'], ['delivered', 'Delivered']] as $i => [$status, $d]) {
+            $s->stops()->create(['position' => $i, 'location' => 'Sparta, TN, US', 'status' => $status, 'description' => $d, 'planned_at' => $base->copy()->addHours($i * 4)]);
+        }
+        // Edit the third stop through the admin form: hold when it is reached.
+        $third = $s->stops()->where('position', 2)->first();
+        $this->put("/admin/shipments/{$s->tracking_number}/stops/{$third->id}", [
+            'planned_at' => $third->planned_at->copy()->timezone($tz)->format('Y-m-d\TH:i'), 'location' => 'Sparta, TN, US', 'status' => 'in_transit', 'description' => 'Departed sort facility',
+            'hold_reason' => 'Held at customs', 'hold_instructions' => 'Send us the commercial invoice.',
+        ])->assertRedirect();
+        $this->assertSame('Held at customs', $third->fresh()->hold_reason);
+
+        // Every stop's time has passed, but the shipment must stop at the flagged one.
+        $page = $this->get('/track/'.$s->tracking_number)->assertOk()->assertSee('Held at customs')->assertSee('Send us the commercial invoice.');
+        $s->refresh();
+        $this->assertSame('on_hold', $s->status);
+        $this->assertNull($s->delivered_at);
+        $this->assertNotNull($third->fresh()->reached_at);
+        $this->assertNull($third->fresh()->hold_reason);                       // used once
+        $this->assertNull($s->stops()->where('position', 3)->first()->reached_at);   // delivery waits
+        $this->assertSame('On hold: Held at customs', $s->events()->first()->description);
+        $this->assertTrue($s->held_at->equalTo($third->fresh()->planned_at));           // held from the moment of that stop
+
+        // Releasing it lets the rest of the route continue.
+        $this->post("/admin/shipments/{$s->tracking_number}/resume", ['note' => 'Documents received'])->assertRedirect();
+        $this->assertNull($s->fresh()->held_at);
+    }
+
+    public function test_redrawing_the_route_keeps_holds_set_up_in_advance(): void
+    {
+        $s = $this->create(['service' => 'dom_budget']);
+        $this->actingAs($this->admin());
+        $stop = $s->stops()->where('description', 'Arrived at sort facility')->firstOrFail();
+        $stop->update(['hold_reason' => 'Weather delay', 'hold_instructions' => 'We will update you.']);
+        $this->post("/admin/shipments/{$s->tracking_number}/route/rebuild")->assertRedirect();
+        $again = $s->stops()->where('description', 'Arrived at sort facility')->firstOrFail();
+        $this->assertSame('Weather delay', $again->hold_reason);
+    }
+
     public function test_branding_prefix_logo_and_payment_settings(): void
     {
         Storage::fake('public');

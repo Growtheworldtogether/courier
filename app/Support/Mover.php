@@ -32,6 +32,9 @@ class Mover
                 if ($stop->status === 'delivered') {
                     break;
                 }
+                if (static::holdIfScheduled($s, $stop, $stop->planned_at)) {
+                    break;   // the stops after it wait until the hold is released
+                }
             }
         });
 
@@ -57,6 +60,7 @@ class Mover
 
         $at = now()->max($s->events()->max('occurred_at') ?? now());
         static::reach($s, $next, $at);
+        static::holdIfScheduled($s, $next, $at);
         static::refreshStatus($s);
 
         return $next;
@@ -68,16 +72,34 @@ class Mover
             return;
         }
         static::catchUp($s);
+        static::placeHold($s, $reason, $instructions, $location, now());
+    }
 
+    /** A hold that was set up in advance on a stop starts the moment the shipment reaches that stop. */
+    private static function holdIfScheduled(Shipment $s, ShipmentStop $stop, $at): bool
+    {
+        if (! $stop->hold_reason || $s->isHeld()) {
+            return false;
+        }
+        $reason = $stop->hold_reason;
+        $instructions = $stop->hold_instructions;
+        $stop->update(['hold_reason' => null, 'hold_instructions' => null]);   // used once
+        static::placeHold($s, $reason, $instructions, $stop->location, $at);
+
+        return true;
+    }
+
+    private static function placeHold(Shipment $s, string $reason, ?string $instructions, ?string $location, $at): void
+    {
         $s->update([
-            'held_at' => now(),
+            'held_at' => $at,
             'hold_reason' => $reason,
             'hold_instructions' => $instructions,
             'status' => 'on_hold',
         ]);
 
         $s->events()->create([
-            'occurred_at' => now(),
+            'occurred_at' => $at,
             'location' => $location ?: static::lastLocation($s),
             'status' => 'on_hold',
             'description' => 'On hold: '.$reason,
