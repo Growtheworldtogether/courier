@@ -53,76 +53,113 @@
     @yield('content')
 </main>
 
-<footer class="footer">
+<footer class="footer" id="site-footer">
     <div class="wrap">
         <div class="footer-cols">
-            <div>
-                <h4>Support</h4>
-                <ul>
-                    <li><a href="{{ route('track') }}">Track a Package</a></li>
-                    <li><a href="{{ route('home') }}#help">Shipping Questions</a></li>
-                    <li><a href="{{ route('shipping') }}#options">Delivery Times</a></li>
-                    <li><a href="{{ route('track') }}#safe">Protect Against Fraud</a></li>
-                </ul>
+            <div class="foot-sec">
+                <h4 class="foot-head">Support<span class="foot-chev" aria-hidden="true"></span></h4>
+                <div class="foot-body">
+                    <ul>
+                        <li><a href="{{ route('track') }}">Track a Package</a></li>
+                        <li><a href="{{ route('home') }}#help">Shipping Questions</a></li>
+                        <li><a href="{{ route('shipping') }}#options">Delivery Times</a></li>
+                        <li><a href="{{ route('track') }}#safe">Protect Against Fraud</a></li>
+                    </ul>
+                </div>
             </div>
-            <div>
-                <h4>Shipping</h4>
-                <ul>
-                    <li><a href="{{ route('shipping') }}#create">Create a Shipment</a></li>
-                    <li><a href="{{ route('shipping') }}#options">Domestic Shipping</a></li>
-                    <li><a href="{{ route('shipping') }}#options">International Shipping</a></li>
-                    <li><a href="{{ route('shipping') }}#create">Schedule a Pickup</a></li>
-                </ul>
+            <div class="foot-sec">
+                <h4 class="foot-head">Shipping<span class="foot-chev" aria-hidden="true"></span></h4>
+                <div class="foot-body">
+                    <ul>
+                        <li><a href="{{ route('shipping') }}#create">Create a Shipment</a></li>
+                        <li><a href="{{ route('shipping') }}#options">Domestic Shipping</a></li>
+                        <li><a href="{{ route('shipping') }}#options">International Shipping</a></li>
+                        <li><a href="{{ route('shipping') }}#create">Schedule a Pickup</a></li>
+                    </ul>
+                </div>
             </div>
-            <div>
-                <h4>Products &amp; Services</h4>
-                <ul>
-                    <li><a href="{{ route('services') }}#express">Express Parcels</a></li>
-                    <li><a href="{{ route('services') }}#air">Air Cargo</a></li>
-                    <li><a href="{{ route('services') }}#ocean">Ocean Freight</a></li>
-                    <li><a href="{{ route('services') }}#local">Local Delivery</a></li>
-                </ul>
+            <div class="foot-sec">
+                <h4 class="foot-head">Products &amp; Services<span class="foot-chev" aria-hidden="true"></span></h4>
+                <div class="foot-body">
+                    <ul>
+                        <li><a href="{{ route('services') }}#express">Express Parcels</a></li>
+                        <li><a href="{{ route('services') }}#air">Air Cargo</a></li>
+                        <li><a href="{{ route('services') }}#ocean">Ocean Freight</a></li>
+                        <li><a href="{{ route('services') }}#local">Local Delivery</a></li>
+                    </ul>
+                </div>
             </div>
-            <div>
-                <h4>Connect With Us</h4>
-                @php
-                    $socials = array_filter([
-                        'facebook' => $brand['social_facebook'], 'x' => $brand['social_x'],
-                        'instagram' => $brand['social_instagram'], 'linkedin' => $brand['social_linkedin'],
-                        'youtube' => $brand['social_youtube'],
-                    ]);
-                @endphp
-                @if ($socials)
+            <div class="foot-sec">
+                <h4 class="foot-head">Connect With Us<span class="foot-chev" aria-hidden="true"></span></h4>
+                <div class="foot-body">
+                    @php
+                        $socialLabels = ['facebook' => 'Facebook', 'x' => 'X', 'instagram' => 'Instagram', 'linkedin' => 'LinkedIn', 'youtube' => 'YouTube'];
+                        $socials = array_filter([
+                            'facebook' => $brand['social_facebook'], 'x' => $brand['social_x'],
+                            'instagram' => $brand['social_instagram'], 'linkedin' => $brand['social_linkedin'],
+                            'youtube' => $brand['social_youtube'],
+                        ]);
+                    @endphp
                     <ul class="footer-social">
-                        @foreach ($socials as $net => $url)
-                            <li><a href="{{ $url }}" target="_blank" rel="noopener"><span class="soc">@include('site._social', ['name' => $net])</span>{{ ucfirst($net === 'x' ? 'X' : $net) }}</a></li>
+                        @foreach (($socials ?: array_fill_keys(array_keys($socialLabels), null)) as $net => $url)
+                            <li>
+                                @if ($url)<a href="{{ $url }}" target="_blank" rel="noopener"><span class="soc">@include('site._social', ['name' => $net])</span>{{ $socialLabels[$net] }}</a>
+                                @else<span class="soc">@include('site._social', ['name' => $net])</span>{{ $socialLabels[$net] }}@endif
+                            </li>
                         @endforeach
                     </ul>
-                @else
-                    <ul class="footer-social">
-                        @foreach (['facebook' => 'Facebook', 'x' => 'X', 'instagram' => 'Instagram', 'linkedin' => 'LinkedIn', 'youtube' => 'YouTube'] as $net => $lbl)
-                            <li><span class="soc">@include('site._social', ['name' => $net])</span>{{ $lbl }}</li>
-                        @endforeach
-                    </ul>
-                    <p class="footer-note">Add your links in Branding settings.</p>
-                @endif
+                    @unless ($socials)<p class="footer-note">Add your links in Branding settings.</p>@endunless
+                    <div class="footer-contact">
+                        <span>{{ $brand['brand_address'] ?: 'Atlanta, GA' }}</span>
+                        @if ($brand['brand_hours'])<span>{{ $brand['brand_hours'] }}</span>@endif
+                        @if ($phoneHref)<span><a href="{{ $phoneHref }}">{{ $brand['brand_phone'] }}</a></span>@endif
+                        @if ($brand['brand_email'])<span><a href="mailto:{{ $brand['brand_email'] }}">{{ $brand['brand_email'] }}</a></span>@endif
+                    </div>
+                </div>
             </div>
         </div>
-        <div class="footer-contact">
-            <span>{{ $brand['brand_address'] ?: 'Atlanta, GA' }}</span>
-            @if ($brand['brand_hours'])<span>{{ $brand['brand_hours'] }}</span>@endif
-            @if ($phoneHref)<span><a href="{{ $phoneHref }}">{{ $brand['brand_phone'] }}</a></span>@endif
-            @if ($brand['brand_email'])<span><a href="mailto:{{ $brand['brand_email'] }}">{{ $brand['brand_email'] }}</a></span>@endif
-        </div>
-        <div class="footer-legal">
-            <span><a href="{{ route('home') }}">Home</a></span>
-            <span><a href="{{ route('track') }}#safe">Protect Against Fraud</a></span>
-            <span><a href="{{ route('shipping') }}#create">Ship Now</a></span>
-            <span><a href="{{ route('track') }}">Tracking</a></span>
+
+        <div class="foot-sec foot-legal-sec">
+            <h4 class="foot-head">Legal<span class="foot-chev" aria-hidden="true"></span></h4>
+            <div class="foot-body">
+                <div class="footer-legal">
+                    <span><a href="{{ route('home') }}">Home</a></span>
+                    <span><a href="{{ route('track') }}#safe">Protect Against Fraud</a></span>
+                    <span><a href="{{ route('shipping') }}#create">Ship Now</a></span>
+                    <span><a href="{{ route('track') }}">Tracking</a></span>
+                </div>
+            </div>
         </div>
         <p class="copy">Copyright &copy; {{ date('Y') }} {{ $brand['brand_legal_name'] }}. All rights reserved.</p>
     </div>
 </footer>
+
+<script>
+(function () {
+    var mq = window.matchMedia('(max-width: 720px)');
+    var secs = document.querySelectorAll('#site-footer .foot-sec');
+    function apply() {
+        secs.forEach(function (sec) {
+            var head = sec.querySelector('.foot-head');
+            if (mq.matches) {
+                if (!head.dataset.acc) {
+                    head.dataset.acc = '1';
+                    head.setAttribute('role', 'button');
+                    head.setAttribute('tabindex', '0');
+                    head.addEventListener('click', toggle);
+                    head.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle.call(head); } });
+                }
+                sec.classList.remove('open');
+            } else {
+                sec.classList.add('open');
+            }
+        });
+    }
+    function toggle() { this.parentElement.classList.toggle('open'); }
+    apply();
+    mq.addEventListener('change', apply);
+})();
+</script>
 @stack('scripts')
 </body>
 </html>
