@@ -2,16 +2,9 @@
 @section('title', 'Tracking Details')
 @push('head')<meta name="robots" content="noindex">@endpush
 @php
-    $headline = match (true) {
-        $s->isRequest() => 'Request Received',
-        $s->isHeld() => 'On Hold',
-        default => [
-            'booked' => 'Label Created', 'picked_up' => 'Picked Up', 'in_transit' => 'On the Way',
-            'customs' => 'In Customs', 'out_for_delivery' => 'Out for Delivery', 'delivered' => 'Delivered',
-            'exception' => 'Delivery Exception',
-        ][$s->status] ?? $s->statusName(),
-    };
-    $steps = ['Label Created', 'Picked Up', 'We Have Your Package', 'On the Way', 'Out for Delivery', 'Delivered'];
+    $headline = \App\Http\Controllers\SiteController::headline($s);
+    $steps = ['Label Created', 'We Have Your Package', 'On the Way', 'Out for Delivery', 'Delivery'];
+    $n = [0, 1, 1, 2, 3, 4][$step];   // our six internal stages shown as UPS's five
     $latest = $s->events->first();
     $country = fn ($c) => \App\Support\RoutePlanner::countryName($c);
     $place = fn ($loc) => $loc ? preg_replace_callback('/, ([A-Z]{2})$/', fn ($m) => ', '.$country($m[1]), $loc) : null;
@@ -39,17 +32,20 @@
                         <span class="td-num">{{ $s->tracking_number }}<button type="button" data-copy="{{ $s->tracking_number }}" aria-label="Copy tracking number">@include('site._icon', ['name' => 'copy'])</button></span>
                     </div>
                     <div class="td-body">
+                        <div class="td-label">Latest Update</div>
+                        <div class="td-update">{{ $latest ? $latest->description : 'No Information Available' }}</div>
+
                         @if ($s->delivered_at)
-                            <div class="td-label">Delivered On</div>
+                            <div class="td-label td-gap">Delivered On</div>
                             <div class="td-date">{{ $s->delivered_at->isToday() ? 'Today, ' : '' }}{{ $s->delivered_at->format('l, F d \a\t g:i A') }}</div>
                         @elseif ($s->isRequest())
-                            <div class="td-label">Next Step</div>
+                            <div class="td-label td-gap">Next Step</div>
                             <div class="td-date">Waiting for your package to reach us</div>
                         @elseif ($s->isHeld())
-                            <div class="td-label">Scheduled Delivery</div>
+                            <div class="td-label td-gap">Scheduled Delivery</div>
                             <div class="td-date">Pending: we'll update this once it moves again</div>
                         @elseif ($eta)
-                            <div class="td-label">Scheduled Delivery</div>
+                            <div class="td-label td-gap">Scheduled Delivery</div>
                             <div class="td-date">{{ $eta->isToday() ? 'Today, ' : ($eta->isTomorrow() ? 'Tomorrow, ' : $eta->format('l, ')) }}{{ $eta->format('F d') }} by {{ $eta->format('g:i A') }}</div>
                         @endif
 
@@ -58,10 +54,10 @@
                         @endif
 
                         @unless ($s->isRequest())
-                            <div @class(['steps', 'held' => $s->isHeld()]) style="--w: {{ round($step / 5 * (100 - 100 / 6), 2) }}%; --h: {{ round($step / 5 * 100, 2) }}%" aria-label="Progress: {{ $steps[$step] }}">
+                            <div @class(['steps', 'held' => $s->isHeld()]) style="--w: {{ round($n / 4 * 80, 2) }}%; --h: {{ round($n / 4 * 100, 2) }}%" aria-label="Progress: {{ $steps[$n] }}">
                                 <div class="fill"></div>
                                 @foreach ($steps as $i => $label)
-                                    <div @class(['s', 'done' => $i < $step || ($i === $step && $s->delivered_at), 'now' => $i === $step && ! $s->delivered_at])><i></i>{{ $label }}</div>
+                                    <div @class(['s', 'done' => $i < $n || ($i === $n && $s->delivered_at), 'now' => $i === $n && ! $s->delivered_at])><i></i>{{ $label }}</div>
                                 @endforeach
                             </div>
                         @endunless
@@ -82,22 +78,21 @@
                             </div>
                         @endif
 
+                        <div class="td-toggle"><button type="button" class="link-btn" id="hist-toggle" aria-expanded="false" aria-controls="hist">Show Details <span class="chev" aria-hidden="true"></span></button></div>
+                        <div id="hist" hidden>
                         <div class="hist-head"><h3>Package History</h3><span class="muted" style="font-size: 14px">Times shown in Atlanta time</span></div>
-                        <ul class="hist">
-                            @foreach ($s->events as $e)
-                                <li>
-                                    <div class="d">{{ $e->occurred_at->format('m/d/Y') }}<br>{{ $e->occurred_at->format('g:i A') }}</div>
-                                    <div class="w">
-                                        @if ($loop->first || $e->status !== $s->events[$loop->index - 1]->status)<b>{{ ['requested' => 'Request Received', 'booked' => 'Label Created', 'picked_up' => 'Picked Up', 'in_transit' => 'On the Way', 'customs' => 'In Customs', 'out_for_delivery' => 'Out for Delivery', 'delivered' => 'Delivered', 'on_hold' => 'On Hold', 'exception' => 'Delivery Exception'][$e->status] ?? '' }}</b>@endif
-                                        <span>{{ $e->description }}</span>
-                                        @if ($e->location)<span>{{ $place($e->location) }}</span>@endif
-                                    </div>
-                                </li>
-                            @endforeach
-                        </ul>
-                        <div class="td-actions">
-                            <a class="btn btn-accent" href="{{ route('home') }}#help">Get Help With This Package</a>
-                            <a class="btn btn-outline" href="{{ route('shipping') }}#create">Ship a Package</a>
+                            <ul class="hist">
+                                @foreach ($s->events as $e)
+                                    <li>
+                                        <div class="d">{{ $e->occurred_at->format('m/d/Y') }}<br>{{ $e->occurred_at->format('g:i A') }}</div>
+                                        <div class="w">
+                                            @if ($loop->first || $e->status !== $s->events[$loop->index - 1]->status)<b>{{ ['requested' => 'Request Received', 'booked' => 'Label Created', 'picked_up' => 'Picked Up', 'in_transit' => 'On the Way', 'customs' => 'In Customs', 'out_for_delivery' => 'Out for Delivery', 'delivered' => 'Delivered', 'on_hold' => 'On Hold', 'exception' => 'Delivery Exception'][$e->status] ?? '' }}</b>@endif
+                                            <span>{{ $e->description }}</span>
+                                            @if ($e->location)<span>{{ $place($e->location) }}</span>@endif
+                                        </div>
+                                    </li>
+                                @endforeach
+                            </ul>
                         </div>
                     </div>
                 </div>
@@ -107,10 +102,9 @@
                 <h3>Shipment Details</h3>
                 <dl>
                     <div><dt>Ship To</dt><dd>{{ mb_strtoupper($s->receiver_city) }}@if ($s->receiver_state), {{ mb_strtoupper($s->receiver_state) }}@endif {{ $s->receiver_country }}</dd></div>
-                    <div><dt>Ship From</dt><dd>{{ mb_strtoupper($s->sender_city) }}@if ($s->sender_state), {{ mb_strtoupper($s->sender_state) }}@endif {{ $s->sender_country }}</dd></div>
                     <div><dt>Service</dt><dd>{{ $s->serviceName() }}</dd></div>
-                    <div><dt>Weight</dt><dd>{{ rtrim(rtrim(number_format($s->weight_lb, 2), '0'), '.') }} lbs · {{ $s->pieces }} {{ Str::plural('package', $s->pieces) }}</dd></div>
-                    <div><dt>Shipped On</dt><dd>{{ $s->ship_date->format('m/d/Y') }}</dd></div>
+                    <div><dt>Shipment Category</dt><dd>{{ str_contains((string) $s->service, 'freight') ? 'Freight' : 'Package' }}</dd></div>
+                    <div><dt>Shipped / Billed On</dt><dd>{{ $s->ship_date->format('m/d/Y') }}</dd></div>
                 </dl>
             </aside>
         </div>
@@ -118,6 +112,18 @@
 </div>
 @push('scripts')
 <script>
+(function () {
+    var t = document.getElementById('hist-toggle'), h = document.getElementById('hist');
+    t.addEventListener('click', function () {
+        var open = h.hidden; h.hidden = !open;
+        t.setAttribute('aria-expanded', open ? 'true' : 'false');
+        t.firstChild.nodeValue = open ? 'Hide Details ' : 'Show Details ';
+    });
+    try {
+        var n = @json($s->tracking_number), l = JSON.parse(localStorage.getItem('recent_tracked') || '[]').filter(function (x) { return x !== n; });
+        l.unshift(n); localStorage.setItem('recent_tracked', JSON.stringify(l.slice(0, 10)));
+    } catch (e) {}
+})();
 document.querySelectorAll('[data-copy]').forEach(function (b) {
     b.addEventListener('click', function () {
         if (!navigator.clipboard) return;

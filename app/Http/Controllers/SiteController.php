@@ -31,16 +31,56 @@ class SiteController extends Controller
     public function track(Request $request)
     {
         $input = (string) $request->query('number', '');
-        if ($input === '') {
+        if (trim($input) === '') {
             return view('site.track');
         }
 
-        $number = TrackingNumber::normalise($input);
-        if (! $number) {
+        // One number goes straight to its page; several (one per line) show a list.
+        if ($single = TrackingNumber::normalise($input)) {
+            return redirect()->route('track.show', $single);
+        }
+
+        $lines = array_values(array_unique(array_filter(array_map('trim', preg_split('/[\r\n,;]+/', $input)))));
+        if (count($lines) > 25) {
+            return view('site.track', ['input' => $input, 'problem' => 'You can track up to 25 numbers at a time.']);
+        }
+        if (count($lines) < 2) {
             return view('site.track', ['input' => $input, 'problem' => 'That doesn\'t look like a tracking number. It is two letters followed by 16 numbers or letters.']);
         }
 
-        return redirect()->route('track.show', $number);
+        $rows = [];
+        foreach ($lines as $line) {
+            $number = TrackingNumber::normalise($line);
+            $shipment = $number ? Shipment::query()->where('tracking_number', $number)->first() : null;
+            if (! $shipment || $shipment->status === 'cancelled') {
+                $rows[] = ['label' => $line, 'found' => false];
+
+                continue;
+            }
+            Mover::catchUp($shipment);
+            $shipment->load('events');
+            $latest = $shipment->events->first();
+            $rows[] = [
+                'label' => $shipment->tracking_number, 'found' => true, 'status' => static::headline($shipment),
+                'update' => $latest ? $latest->description : null,
+                'when' => $latest?->occurred_at,
+            ];
+        }
+
+        return view('site.track-list', ['rows' => $rows]);
+    }
+
+    public static function headline(Shipment $s): string
+    {
+        return match (true) {
+            $s->isRequest() => 'Request Received',
+            $s->isHeld() => 'On Hold',
+            default => [
+                'booked' => 'Label Created', 'picked_up' => 'Picked Up', 'in_transit' => 'On the Way',
+                'customs' => 'In Customs', 'out_for_delivery' => 'Out for Delivery', 'delivered' => 'Delivered',
+                'exception' => 'Delivery Exception',
+            ][$s->status] ?? $s->statusName(),
+        };
     }
 
     public function trackShow(string $number)

@@ -118,6 +118,25 @@ class PublicSiteTest extends TestCase
         $this->assertSame(5, Shipment::count());
     }
 
+    public function test_several_numbers_show_a_list_and_unknown_ones_are_marked(): void
+    {
+        $a = $this->shipment();
+        $this->get('/track?number='.urlencode($a->tracking_number."\nGW0000000000000000\nhello"))
+            ->assertOk()->assertSee('3 Tracking Numbers')->assertSee($a->tracking_number)->assertSee('Not found')->assertSee('View Details')
+            ->assertDontSee('Secret Lane 7')->assertDontSee('Hidden Person');
+        $many = implode("\n", array_map(fn ($i) => 'GW'.str_pad((string) $i, 16, '0', STR_PAD_LEFT), range(1, 26)));
+        $this->get('/track?number='.urlencode($many))->assertOk()->assertSee('up to 25 numbers');
+    }
+
+    public function test_tracking_pages_have_no_fraud_card_and_use_five_steps(): void
+    {
+        $s = $this->shipment();
+        $page = $this->get('/track/'.$s->tracking_number)->assertOk();
+        $page->assertSee('Latest Update')->assertSee('Show Details')->assertSee('Shipped / Billed On')->assertSee('We Have Your Package')
+            ->assertDontSee('Stay Safe')->assertDontSee('Avoid Fraud')->assertDontSee('Picked Up</div>', false);
+        $this->get('/track')->assertOk()->assertSee('up to 25 tracking numbers')->assertSee('Recently Tracked');
+    }
+
     public function test_declined_request_disappears_from_tracking(): void
     {
         $this->post('/shipping', $this->request());
