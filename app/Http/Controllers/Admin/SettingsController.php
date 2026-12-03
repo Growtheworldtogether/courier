@@ -29,6 +29,7 @@ class SettingsController extends Controller
             'brand_phone' => ['nullable', 'string', 'max:40'],
             'brand_email' => ['nullable', 'email', 'max:120'],
             'brand_hours' => ['nullable', 'string', 'max:160'],
+            'brand_dropoffs' => ['nullable', 'string', 'max:1500'],
             'social_facebook' => ['nullable', 'url', 'max:200'],
             'social_instagram' => ['nullable', 'url', 'max:200'],
             'social_x' => ['nullable', 'url', 'max:200'],

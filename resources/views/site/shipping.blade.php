@@ -84,7 +84,7 @@
                 <section class="sc" id="s-extra">
                     <h2>Additional Details</h2>
                     <div class="service-pick" style="margin-bottom: 20px">
-                        <label><input type="radio" name="handover" value="dropoff" @checked(old('handover', 'dropoff') === 'dropoff')><span><strong>I will drop it off</strong><small>At our hub: {{ $brand['brand_address'] ?: 'Atlanta, GA' }}</small></span><span></span></label>
+                        <label><input type="radio" name="handover" value="dropoff" @checked(old('handover', 'dropoff') === 'dropoff')><span><strong>I will drop it off</strong><small>{{ $dropoffs ? 'At one of our drop-off locations' : 'We confirm your nearest drop-off location after you book' }}</small></span><span></span></label>
                         <label><input type="radio" name="handover" value="pickup" @checked(old('handover') === 'pickup')><span><strong>Pick it up from me</strong><small>We call you to arrange a time</small></span><span></span></label>
                     </div>
                     <div class="fl fl-full fl-area">

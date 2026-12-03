@@ -9,13 +9,13 @@
     $personal = [
         ['Send a Package Today', 'Book online in minutes and get your tracking number straight away.', 'Create a Shipment', route('shipping').'#create'],
         ['Ship to Family Abroad', 'Boxes, barrels and gifts to Africa, Europe and the Caribbean.', 'See Destinations', route('services').'#ocean'],
-        ['Drop Off at Our Hub', 'Bring your package to our Atlanta hub, or we come to you.', 'Find Our Hub', '#help'],
-        ['Follow Every Step', 'Track your package from our hub to the door on any phone.', 'Track a Package', route('track')],
+        ['Drop Off Near You', 'Bring your package to one of our drop-off locations, or we come to you.', 'Find a Drop-Off', '#help'],
+        ['Follow Every Step', 'Track your package from drop-off to your door on any phone.', 'Track a Package', route('track')],
     ];
     $faqs = [
         ['What can\'t I ship?', 'We can\'t accept anything flammable, explosive or illegal, loose lithium batteries, aerosols, perishable food without approval, cash or firearms. If you\'re not sure about an item, ask us before you book.'],
         ['How long does customs take?', 'Most shipments clear customs within one to three business days. If customs needs documents or duties from you, your tracking page will show exactly what to do.'],
-        ['How do I pay for my shipment?', 'You pay when we receive your package at our hub or when our driver picks it up. Duties and taxes for international shipments are shown on your tracking page if they are due.'],
+        ['How do I pay for my shipment?', 'You pay when we receive your package at one of our drop-off locations or when our driver picks it up. Duties and taxes for international shipments are shown on your tracking page if they are due.'],
         ['Can you pick up from my home or business?', 'Yes. Choose "Pick it up from me" when you create your shipment and we\'ll call you to arrange a time.'],
         ['Do you deliver on Saturdays?', 'Saturday delivery is available with Worldwide Standard for most regions, and our local drivers run Saturday deliveries across metro Atlanta.'],
         ['How do I know a message is really from us?', 'We will only ask you to pay into an account in the name '.$brand['brand_legal_name'].'. We never ask for gift cards, cryptocurrency or payment to a personal account.'],
@@ -26,7 +26,7 @@
     <img class="hero-img" src="{{ asset('img/site/hero.webp') }}" alt="" fetchpriority="high">
     <div class="wrap">
         <h1 class="hero-h">@include('site._art', ['name' => 'hero', 'fallback' => 'box', 'class' => 'hero-art'])<span>Ship Across the US and Around the World</span></h1>
-        <p>Express parcels, air cargo, ocean freight and same-day local delivery, all from our hub in Atlanta. Track a package below, or ship one in minutes.</p>
+        <p>Express parcels, air cargo, ocean freight and same-day local delivery, with drop-off locations and pickups available. Track a package below, or ship one in minutes.</p>
     </div>
     <svg class="hero-curve" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 140V95C420 40 980 10 1440 70v70Z" fill="#fff"/></svg>
 </section>
@@ -104,7 +104,7 @@
 <section class="sec">
     <div class="wrap stats">
         <div>
-            <h2>Delivering From Atlanta</h2>
+            <h2>Based in Atlanta, Shipping Worldwide</h2>
             <div class="stat"><b>4 Regions</b><span>Africa, Europe and the UK, Latin America and the Caribbean</span></div>
             <div class="stat"><b>13 Options</b><span>Delivery speeds from same day to ocean freight</span></div>
             <div class="stat"><b>Same Day</b><span>Delivery across metro Atlanta by our own drivers</span></div>
@@ -122,7 +122,7 @@
         <div class="feats">
             <div class="feat">@include('site._art', ['name' => 'drivers', 'fallback' => 'truck', 'class' => 'feat-art'])<div><h3>Our Own Drivers</h3><p>Local pickups and deliveries are made by our employees, not contractors.</p></div></div>
             <div class="feat">@include('site._art', ['name' => 'customs', 'fallback' => 'shield', 'class' => 'feat-art'])<div><h3>Customs Paperwork Handled</h3><p>We prepare export and import documents with you for every international shipment.</p></div></div>
-            <div class="feat">@include('site._art', ['name' => 'track-steps', 'fallback' => 'search', 'class' => 'feat-art'])<div><h3>Tracking at Every Step</h3><p>Every scan, from our hub to customs to the door, shows on your tracking page.</p></div></div>
+            <div class="feat">@include('site._art', ['name' => 'track-steps', 'fallback' => 'search', 'class' => 'feat-art'])<div><h3>Tracking at Every Step</h3><p>Every scan, from pickup to customs to the door, shows on your tracking page.</p></div></div>
             <div class="feat">@include('site._art', ['name' => 'pay', 'fallback' => 'card', 'class' => 'feat-art'])<div><h3>Pay at Drop-Off</h3><p>No payment online to book. You pay when your package reaches us.</p></div></div>
         </div>
         <div style="text-align: center; margin-top: 50px"><a class="btn btn-accent" href="{{ route('shipping') }}#create">Ship Now</a></div>
@@ -137,7 +137,8 @@
                 <details><summary>{{ $q }}</summary><p>{{ $a }}</p></details>
             @endforeach
             @php
-                $contact = 'Visit our hub at '.($brand['brand_address'] ?: 'Atlanta, GA').($brand['brand_hours'] ? ' ('.$brand['brand_hours'].')' : '')
+                $contact = 'Our headquarters is at '.($brand['brand_address'] ?: 'Atlanta, GA').($brand['brand_hours'] ? ' ('.$brand['brand_hours'].')' : '')
+                    .($dropoffs ? '. Drop-off locations: '.implode('; ', $dropoffs) : '')
                     .($brand['brand_phone'] ? ', call '.$brand['brand_phone'] : '').($brand['brand_email'] ? ', or email '.$brand['brand_email'] : '').'.';
             @endphp
             <details><summary>How do I contact you?</summary><p>{{ $contact }}</p></details>

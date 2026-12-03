@@ -1,6 +1,6 @@
 @extends('layouts.site')
 @section('title', 'Products & Services')
-@section('description', 'Express parcels, air cargo, ocean freight and local delivery from Atlanta.')
+@section('description', 'Express parcels, air cargo, ocean freight and local delivery.')
 @php
     $domestic = $services->where('region', 'domestic');
     $intl = $services->where('region', 'international');
@@ -11,7 +11,7 @@
         ['local', 'Local Delivery', 'Same-day and next-day delivery across metro Atlanta with our own drivers, plus regular routes for shops and online sellers.'],
     ];
     $options = [
-        ['Drop Off at Our Hub', 'Bring your package to our Atlanta hub and we create your shipment on the spot.'],
+        ['Drop Off Near You', 'Bring your package to one of our drop-off locations and hand it over.'],
         ['Pickup From Your Door', 'Tell us when you are ready and we call to arrange a collection time.'],
         ['Customs Paperwork', 'Tell us what is inside and where it is going; we prepare the export documents with you.'],
         ['Tracked End to End', 'Every shipment gets its own tracking number and page, and the QR code on your label opens it.'],
@@ -165,7 +165,7 @@
         <h2 class="title-center title-rule">Who We Ship For</h2>
         <p class="svc-intro svc-center">Not sure which service fits? <a href="{{ route('home') }}#help">Talk to our team</a> and tell us what you ship.</p>
         <div class="svc-three">
-            <article class="svc-card"><h3>Individuals</h3><p>Gifts, documents, barrels and household goods to loved ones at home and abroad. Drop off at our hub or we pick up.</p></article>
+            <article class="svc-card"><h3>Individuals</h3><p>Gifts, documents, barrels and household goods to loved ones at home and abroad. Drop off at one of our locations or we pick up.</p></article>
             <article class="svc-card"><h3>Online Sellers</h3><p>Regular pickups, same-day local delivery and international shipping for stores that sell online. One tracking link per order.</p></article>
             <article class="svc-card"><h3>Businesses</h3><p>Air and ocean freight, Bulk &amp; Freight for 150+ lbs., and scheduled routes across Atlanta.</p></article>
         </div>

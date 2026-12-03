@@ -38,6 +38,11 @@
                     <label for="brand_hours">Opening hours</label>
                     <input class="input" id="brand_hours" name="brand_hours" maxlength="160" value="{{ old('brand_hours', $b['brand_hours']) }}">
                     <div class="hint">Shown on the website, e.g. "Mon-Fri 8:00 am - 6:00 pm · Sat 9:00 am - 1:00 pm".</div>
+                <div class="field">
+                    <label for="brand_dropoffs">Drop-off locations</label>
+                    <textarea class="input" id="brand_dropoffs" name="brand_dropoffs" rows="4" maxlength="1500" placeholder="One per line, e.g. 1234 Main St, Atlanta, GA">{{ old('brand_dropoffs', $b['brand_dropoffs']) }}</textarea>
+                    <p class="hint">Shown to customers on the Shipping page and the homepage. Your headquarters address above is separate.</p>
+                </div>
                 </div>
                 <div class="field">
                     <label>Social links <span class="muted">(optional)</span></label>
