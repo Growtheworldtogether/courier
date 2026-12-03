@@ -482,6 +482,9 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .req { font-size: 19px; color: var(--ink); margin: 26px 0 30px; }
 .ship-grid { display: grid; grid-template-columns: 200px minmax(0, 620px) minmax(280px, 1fr); gap: 0 34px; align-items: start; }
 .steps { list-style: none; margin: 0; padding: 0 0 0 34px; position: sticky; top: 24px; font-size: 14px; font-weight: 500; }
+.ship-steps-wrap { position: sticky; top: 24px; }
+.steps-m { display: none; }
+.ship-steps { list-style: none; margin: 0; padding: 0 0 0 34px; font-size: 14px; font-weight: 500; }
 .ship-steps li { list-style: none; position: relative; padding: 0 0 26px 26px; }
 .ship-steps li::before { content: ""; position: absolute; left: -2px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid #7a7a7a; z-index: 1; }
 .ship-steps li::after { content: ""; position: absolute; left: 2px; top: 14px; bottom: -4px; width: 3px; background: #7a7a7a; }
@@ -543,7 +546,19 @@ textarea.fl-input { height: auto; padding-top: 24px; resize: vertical; min-heigh
     .link-chev { margin: 18px 0 0 0; align-self: center; }
     .req { font-size: 16px; margin: 20px 0; }
     .ship-grid { grid-template-columns: 1fr; }
-    .ship-steps { position: static; padding: 0 0 4px 40px; margin-bottom: 22px; }
+    .ship-steps-wrap { position: static; margin-bottom: 26px; }
+    .ship-steps { display: flex; justify-content: space-between; padding: 14px 44px 0; margin: 0 0 18px; }
+    .ship-steps li { flex: 1; padding: 0; height: 22px; }
+    .ship-steps li:last-child { flex: 0 0 14px; }
+    .ship-steps li::before { left: 0; top: 4px; width: 12px; height: 12px; border-width: 3px; }
+    .ship-steps li::after { display: block; left: 14px; right: 0; top: 8px; bottom: auto; width: auto; height: 4px; }
+    .ship-steps li:last-child::after { display: none; }
+    .ship-steps li.on::before { width: 24px; height: 24px; left: -6px; top: -2px; border-width: 4px; }
+    .ship-steps li.done::before { background: #fff; border-color: #7a7a7a; }
+    .ship-steps a { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .steps-m { display: block; text-align: center; }
+    .steps-m p { color: #555; font-size: 17px; }
+    .steps-m h2 { font-size: 21px; font-weight: 700; margin-top: 12px; }
     .ship-main { order: 2; }
     .summary { grid-column: 1; order: 3; }
     .sc { margin-left: calc(var(--pad) * -.5); margin-right: calc(var(--pad) * -.5); }

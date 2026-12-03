@@ -19,12 +19,15 @@
             <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
             <input type="hidden" name="t" value="{{ time() }}">
 
-            <ol class="ship-steps" aria-label="Progress">
-                <li class="on"><a href="#s-details">Shipping Details</a></li>
-                <li><a href="#s-service">Service Selection</a></li>
-                <li><a href="#s-extra">Additional Details</a></li>
-                <li><a href="#s-submit">Confirmation</a></li>
-            </ol>
+            <div class="ship-steps-wrap">
+                <ol class="ship-steps" aria-label="Progress">
+                    <li class="on"><a href="#s-details">Shipping Details</a></li>
+                    <li><a href="#s-service">Service Selection</a></li>
+                    <li><a href="#s-extra">Additional Details</a></li>
+                    <li><a href="#s-submit">Confirmation</a></li>
+                </ol>
+                <div class="steps-m" aria-hidden="true"><p>Step <span id="sn">1</span> of 4</p><h2 id="sname">Shipping Details</h2></div>
+            </div>
 
             <div class="ship-main">
                 <section class="sc" id="s-details">
@@ -159,6 +162,7 @@
         var y = window.scrollY + window.innerHeight * 0.35, cur = 0;
         map.forEach(function (m, i) { var el = $(m[0]); if (el && el.getBoundingClientRect().top + window.scrollY <= y) cur = i; });
         steps.forEach(function (li, i) { li.classList.toggle('on', i === cur); li.classList.toggle('done', i < cur); });
+        $('sn').textContent = cur + 1; $('sname').textContent = steps[cur].textContent.trim();
     }
     window.addEventListener('scroll', spy, { passive: true }); spy();
 })();
