@@ -52,6 +52,14 @@
                             <div class="td-date">{{ $eta->isToday() ? 'Today, ' : ($eta->isTomorrow() ? 'Tomorrow, ' : $eta->format('l, ')) }}{{ $eta->format('F d') }} by {{ $eta->format('g:i A') }}</div>
                         @endif
 
+                        @if ($s->isHeld())
+                            <div class="hold" role="alert">
+                                <h3>{{ $s->hold_reason }}</h3>
+                                @if ($s->hold_instructions)<p>{{ $s->hold_instructions }}</p>@endif
+                                @include('site._pay')
+                            </div>
+                        @endif
+
                         @if ($latest && ! $s->isRequest())
                             <div class="td-loc">Last Location:<b>{{ $place($latest->location) ?? '—' }}, {{ $latestAt->format('m/d/Y, g:i A') }}</b></div>
                         @endif
@@ -64,14 +72,6 @@
                                 @endforeach
                             </div>
                         @endunless
-
-                        @if ($s->isHeld())
-                            <div class="hold" role="alert">
-                                <h3>{{ $s->hold_reason }}</h3>
-                                @if ($s->hold_instructions)<p>{{ $s->hold_instructions }}</p>@endif
-                                @include('site._pay')
-                            </div>
-                        @endif
 
                         @if ($s->isRequest() && $unpaid->isNotEmpty())
                             <div class="hold" role="status">
