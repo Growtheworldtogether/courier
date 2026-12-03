@@ -1,0 +1,87 @@
+@extends('layouts.admin')
+@section('title', 'Branding')
+@section('content')
+<div class="top">
+    <div>
+        <h1>Branding</h1>
+        <p class="muted">Used on the website, the admin, labels and receipts.</p>
+    </div>
+</div>
+<form method="post" enctype="multipart/form-data" class="grid-2">
+    @csrf
+    <div class="stack">
+        <div class="card"><div class="card-b">
+            <fieldset>
+                <legend>Company</legend>
+                <div class="cols cols-2">
+                    <div class="field">
+                        <label for="brand_name">Brand name</label>
+                        <input class="input" id="brand_name" name="brand_name" maxlength="40" value="{{ old('brand_name', $b['brand_name']) }}" required>
+                        <div class="hint">Printed on labels, e.g. "{{ mb_strtoupper($b['brand_name']) }} EXPRESS".</div>
+                        @error('brand_name')<div class="err">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="field">
+                        <label for="brand_legal_name">Legal company name</label>
+                        <input class="input" id="brand_legal_name" name="brand_legal_name" maxlength="120" value="{{ old('brand_legal_name', $b['brand_legal_name']) }}" required>
+                        <div class="hint">Shown with bank details, so customers know who they pay.</div>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="brand_tagline">Tagline</label>
+                    <input class="input" id="brand_tagline" name="brand_tagline" maxlength="160" value="{{ old('brand_tagline', $b['brand_tagline']) }}">
+                </div>
+                <div class="field">
+                    <label for="brand_address">Address</label>
+                    <input class="input" id="brand_address" name="brand_address" maxlength="200" value="{{ old('brand_address', $b['brand_address']) }}">
+                </div>
+                <div class="cols cols-2">
+                    <div class="field"><label for="brand_phone">Phone</label><input class="input" id="brand_phone" name="brand_phone" maxlength="40" value="{{ old('brand_phone', $b['brand_phone']) }}"></div>
+                    <div class="field">
+                        <label for="brand_email">Email</label><input class="input" id="brand_email" type="email" name="brand_email" maxlength="120" value="{{ old('brand_email', $b['brand_email']) }}">
+                        @error('brand_email')<div class="err">{{ $message }}</div>@enderror
+                    </div>
+                </div>
+            </fieldset>
+        </div></div>
+    </div>
+    <div class="stack">
+        <div class="card"><div class="card-b">
+            <fieldset>
+                <legend>Logo and colours</legend>
+                <div class="field">
+                    <label for="logo">Logo</label>
+                    @if ($b['brand_logo'])
+                        <div style="background: var(--soft); border-radius: 6px; padding: 12px; margin-bottom: 8px"><img src="{{ route('brand.logo') }}?v={{ md5($b['brand_logo']) }}" alt="Current logo" style="max-height: 48px; max-width: 220px; display: block"></div>
+                        <label class="check" style="margin-bottom: 8px"><input type="checkbox" name="remove_logo" value="1"> Remove logo</label>
+                    @endif
+                    <input class="input" id="logo" type="file" name="logo" accept="image/png,image/jpeg" style="padding-top: 7px">
+                    <div class="hint">PNG or JPG, up to 1 MB. A wide logo on a white or transparent background works best.</div>
+                    @error('logo')<div class="err">{{ $message }}</div>@enderror
+                </div>
+                <div class="cols cols-2">
+                    <div class="field">
+                        <label for="brand_color">Main colour</label>
+                        <div class="swatch"><input type="color" id="brand_color" name="brand_color" value="{{ old('brand_color', $b['brand_color']) }}"><span class="mono small">{{ $b['brand_color'] }}</span></div>
+                    </div>
+                    <div class="field">
+                        <label for="brand_accent">Accent colour</label>
+                        <div class="swatch"><input type="color" id="brand_accent" name="brand_accent" value="{{ old('brand_accent', $b['brand_accent']) }}"><span class="mono small">{{ $b['brand_accent'] }}</span></div>
+                    </div>
+                </div>
+            </fieldset>
+        </div></div>
+        <div class="card"><div class="card-b">
+            <fieldset>
+                <legend>Tracking numbers</legend>
+                <div class="field" style="margin-bottom: 6px">
+                    <label for="tracking_prefix">Prefix</label>
+                    <input class="input mono" id="tracking_prefix" name="tracking_prefix" maxlength="2" value="{{ old('tracking_prefix', $b['tracking_prefix']) }}" required style="width: 90px; text-transform: uppercase; font-size: 16px">
+                    @error('tracking_prefix')<div class="err">{{ $message }}</div>@enderror
+                </div>
+                <div class="hint">Two letters, followed by 16 characters, e.g. <span class="mono">{{ $b['tracking_prefix'] }}K4829173M5021837</span>. Changing it only affects new shipments.</div>
+            </fieldset>
+        </div></div>
+        <button class="btn btn-primary" type="submit" style="height: 42px">Save branding</button>
+    </div>
+</form>
+@endsection

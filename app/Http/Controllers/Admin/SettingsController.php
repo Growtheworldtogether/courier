@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\PaymentMethod;
+use App\Models\Service;
+use App\Models\Setting;
+use App\Support\TrackingNumber;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+
+class SettingsController extends Controller
+{
+    public function branding()
+    {
+        return view('admin.settings.branding', ['b' => Setting::allValues()]);
+    }
+
+    public function saveBranding(Request $request)
+    {
+        $data = $request->validate([
+            'brand_name' => ['required', 'string', 'max:40'],
+            'brand_legal_name' => ['required', 'string', 'max:120'],
+            'brand_tagline' => ['nullable', 'string', 'max:160'],
+            'brand_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'brand_accent' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'brand_address' => ['nullable', 'string', 'max:200'],
+            'brand_phone' => ['nullable', 'string', 'max:40'],
+            'brand_email' => ['nullable', 'email', 'max:120'],
+            'tracking_prefix' => ['required', 'regex:/^[A-Za-z]{2}$/'],
+            'logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg', 'max:1024', 'dimensions:max_width=3000,max_height=3000'],
+            'remove_logo' => ['nullable', 'boolean'],
+        ], ['tracking_prefix.regex' => 'The prefix must be exactly two letters.']);
+
+        $data['tracking_prefix'] = TrackingNumber::cleanPrefix($data['tracking_prefix']);
+        $old = Setting::get('brand_logo');
+
+        if ($request->hasFile('logo')) {
+            $data['brand_logo'] = $request->file('logo')->store('brand', 'public');
+            if ($old) {
+                Storage::disk('public')->delete($old);
+            }
+        } elseif ($request->boolean('remove_logo') && $old) {
+            Storage::disk('public')->delete($old);
+            $data['brand_logo'] = null;
+        }
+
+        unset($data['logo'], $data['remove_logo']);
+        Setting::put($data);
+
+        return back()->with('ok', 'Branding saved. New tracking numbers will start with '.$data['tracking_prefix'].'.');
+    }
+
+    public function services()
+    {
+        return view('admin.settings.services', ['services' => Service::query()->orderBy('sort')->get()]);
+    }
+
+    public function saveService(Request $request, Service $service)
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:80'],
+            'label_name' => ['required', 'string', 'max:28'],
+            'label_mark' => ['nullable', 'string', 'max:3'],
+            'transit' => ['required', 'string', 'max:60'],
+            'delivery_note' => ['nullable', 'string', 'max:200'],
+            'transit_days_min' => ['required', 'integer', 'min:0', 'max:60'],
+            'transit_days_max' => ['required', 'integer', 'min:0', 'max:60', 'gte:transit_days_min'],
+            'min_weight_lb' => ['nullable', 'numeric', 'min:0', 'max:100000'],
+        ]);
+        $data['label_name'] = mb_strtoupper($data['label_name']);
+        $data['active'] = $request->boolean('active');
+        $service->update($data);
+
+        return back()->with('ok', "{$service->name} saved.");
+    }
+
+    public function payments()
+    {
+        $methods = PaymentMethod::query()->orderBy('sort')->get();
+
+        return view('admin.settings.payments', [
+            'methods' => $methods,
+            'types' => PaymentMethod::TYPES,
+            'legalName' => Setting::get('brand_legal_name'),
+        ]);
+    }
+
+    public function savePayment(Request $request)
+    {
+        $type = $request->validate(['type' => ['required', 'in:'.implode(',', array_keys(PaymentMethod::TYPES))]])['type'];
+
+        $rules = [
+            'bank_name' => ['required', 'string', 'max:80'],
+            'routing_number' => ['required', 'digits:9'],
+            'account_number' => ['required', 'regex:/^[0-9]{4,17}$/'],
+            'swift' => ['nullable', 'regex:/^[A-Za-z]{6}[A-Za-z0-9]{2}([A-Za-z0-9]{3})?$/'],
+        ];
+        $config = $request->validate($rules, [
+            'account_number.regex' => 'The account number must be 4 to 17 digits.',
+            'swift.regex' => 'That is not a valid SWIFT code (8 or 11 characters).',
+        ]);
+        $config['swift'] = isset($config['swift']) ? strtoupper($config['swift']) : null;
+
+        $method = PaymentMethod::query()->firstOrNew(['type' => $type]);
+        $method->config = $config;
+        $method->enabled = $request->boolean('enabled');
+        $method->save();
+
+        return back()->with('ok', PaymentMethod::TYPES[$type]['name'].' saved.');
+    }
+}

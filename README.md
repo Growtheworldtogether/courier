@@ -8,12 +8,16 @@ Built with Laravel 13 (PHP 8.3+).
 
 Done:
 
-- Tracking numbers: 2-letter prefix (set in admin) + 16 characters; about half carry two letters, one right after the prefix and one near the middle.
-- Services: 5 domestic and 8 international options, editable in admin.
-- 4x6 shipping label PDF with QR code (opens the tracking page) and Code 128 barcodes.
-- Database for shipments, planned route stops, tracking events, holds, itemised charges, payment methods and branding.
+- Admin login (`/admin`), with lockout after 5 wrong passwords.
+- Shipments: create, edit, search, delete. Each new shipment gets a tracking number, a 4x6 label PDF, a receipt PDF and a planned route.
+- Movement: shipments move stop by stop at planned times, or by hand with "Move to next stop". Automatic movement can be turned off per shipment.
+- Tracking history: add, edit or remove updates; edit, add or remove planned stops; redraw the remaining route.
+- Holds: stop a shipment with a reason and instructions for the customer; resume later (the rest of the route is pushed back by the time held).
+- Invoices on held shipments (fixed charge types). Marking the last one paid resumes the shipment.
+- Settings: branding (name, legal name, logo, colours, contact details, tracking prefix), services, ACH/wire payment details (stored encrypted).
+- Tracking numbers: 2-letter prefix + 16 characters; about half carry two letters, one right after the prefix and one near the middle.
 
-Next: admin login and screens, the simulation engine, hold and resume, receipt PDF, and the public pages.
+Next: public pages (home, shipping, tracking, products and services).
 
 ## Setup
 
@@ -21,8 +25,18 @@ Next: admin login and screens, the simulation engine, hold and resume, receipt P
 composer install
 cp .env.example .env
 php artisan key:generate
-touch database/database.sqlite
 php artisan migrate
+php artisan courier:admin you@example.com
 ```
 
+The last command asks for a password and creates the admin account. Log in at `/admin`.
+
 Set `APP_URL` to the live domain so QR codes on labels open the right site.
+
+Shipments move whenever their page or the tracking page is opened, so no cron job is needed. On a server with cron, `php artisan schedule:run` every minute also moves them in the background.
+
+## Tests
+
+```sh
+php vendor/bin/phpunit
+```

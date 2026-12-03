@@ -1,0 +1,174 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Shipment;
+use App\Models\ShipmentStop;
+use App\Models\TrackingEvent;
+use App\Support\Mover;
+use App\Support\RoutePlanner;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
+
+/** Admin controls for movement, tracking history, the planned route and holds. */
+class TrackingController extends Controller
+{
+    public function advance(Shipment $shipment)
+    {
+        $stop = Mover::advance($shipment);
+
+        return back()->with($stop ? 'ok' : 'error', $stop
+            ? 'Moved to: '.$stop->description
+            : ($shipment->isHeld() ? 'Resume the shipment before moving it.' : 'There are no more stops on the route.'));
+    }
+
+    public function auto(Request $request, Shipment $shipment)
+    {
+        Mover::catchUp($shipment);
+        $on = $request->boolean('auto_advance');
+
+        if ($on && ! $shipment->auto_advance) {
+            // Turning it back on: anything overdue is pushed to start from now, not jumped through at once.
+            $overdue = $shipment->stops()->whereNull('reached_at')->where('planned_at', '<', now())->get();
+            if ($overdue->isNotEmpty()) {
+                $shift = (int) $overdue->first()->planned_at->diffInSeconds(now()) + 60;
+                foreach ($shipment->stops()->whereNull('reached_at')->get() as $stop) {
+                    $stop->update(['planned_at' => $stop->planned_at->copy()->addSeconds($shift)]);
+                }
+            }
+        }
+
+        $shipment->update(['auto_advance' => $on]);
+
+        return back()->with('ok', $on ? 'Automatic movement is on.' : 'Automatic movement is off. Use "Move to next stop" to move it by hand.');
+    }
+
+    public function hold(Request $request, Shipment $shipment)
+    {
+        $data = $request->validate([
+            'reason' => ['required', 'string', 'max:160'],
+            'instructions' => ['nullable', 'string', 'max:1500'],
+            'location' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        if ($shipment->isHeld()) {
+            $shipment->update(['hold_reason' => $data['reason'], 'hold_instructions' => $data['instructions']]);
+
+            return back()->with('ok', 'Hold notice updated.');
+        }
+
+        Mover::hold($shipment, $data['reason'], $data['instructions'] ?? null, $data['location'] ?? null);
+
+        return back()->with('ok', 'Shipment stopped. The tracking page now shows the hold notice.');
+    }
+
+    public function resume(Request $request, Shipment $shipment)
+    {
+        $data = $request->validate(['note' => ['nullable', 'string', 'max:160']]);
+        Mover::resume($shipment, $data['note'] ?: 'Released and moving again');
+
+        return back()->with('ok', 'Shipment is moving again. The remaining stops were pushed back by the time it was held.');
+    }
+
+    public function storeEvent(Request $request, Shipment $shipment)
+    {
+        $shipment->events()->create([...$this->eventData($request), 'source' => 'manual']);
+        Mover::refreshStatus($shipment);
+
+        return back()->with('ok', 'Tracking update added.');
+    }
+
+    public function updateEvent(Request $request, Shipment $shipment, TrackingEvent $event)
+    {
+        abort_unless($event->shipment_id === $shipment->id, 404);
+        $event->update($this->eventData($request));
+        Mover::refreshStatus($shipment);
+
+        return back()->with('ok', 'Tracking update saved.');
+    }
+
+    public function destroyEvent(Shipment $shipment, TrackingEvent $event)
+    {
+        abort_unless($event->shipment_id === $shipment->id, 404);
+        $event->delete();
+        Mover::refreshStatus($shipment);
+
+        return back()->with('ok', 'Tracking update removed.');
+    }
+
+    public function storeStop(Request $request, Shipment $shipment)
+    {
+        $data = $this->stopData($request);
+        $before = $request->integer('before_stop');
+        $target = $before ? $shipment->stops()->whereKey($before)->first() : null;
+        $position = $target ? $target->position : ((int) $shipment->stops()->max('position') + 1);
+
+        $shipment->stops()->where('position', '>=', $position)->increment('position');
+        $shipment->stops()->create([...$data, 'position' => $position]);
+
+        return back()->with('ok', 'Stop added to the route.');
+    }
+
+    public function updateStop(Request $request, Shipment $shipment, ShipmentStop $stop)
+    {
+        abort_unless($stop->shipment_id === $shipment->id, 404);
+        $stop->update($this->stopData($request));
+
+        return back()->with('ok', 'Stop saved.');
+    }
+
+    public function destroyStop(Shipment $shipment, ShipmentStop $stop)
+    {
+        abort_unless($stop->shipment_id === $shipment->id, 404);
+        if ($stop->reached_at) {
+            return back()->with('error', 'That stop is already reached. Remove its update from the tracking history instead.');
+        }
+        $stop->delete();
+
+        return back()->with('ok', 'Stop removed from the route.');
+    }
+
+    public function rebuild(Shipment $shipment)
+    {
+        $shipment->stops()->whereNull('reached_at')->delete();
+        $reached = $shipment->stops()->whereNotNull('reached_at')->pluck('description')->all();
+        $position = (int) $shipment->stops()->max('position') + 1;
+
+        foreach (RoutePlanner::draft($shipment->load('serviceRow'), now()) as $stop) {
+            if (in_array($stop['description'], $reached, true)) {
+                continue;
+            }
+            $shipment->stops()->create([...$stop, 'position' => $position++]);
+        }
+
+        return back()->with('ok', 'Remaining route redrawn from now.');
+    }
+
+    private function eventData(Request $request): array
+    {
+        $data = $request->validate([
+            'occurred_at' => ['required', 'date'],
+            'location' => ['nullable', 'string', 'max:120'],
+            'status' => ['required', Rule::in(array_keys(Shipment::STATUSES))],
+            'description' => ['required', 'string', 'max:200'],
+        ]);
+        $data['occurred_at'] = Carbon::parse($data['occurred_at']);
+
+        return $data;
+    }
+
+    private function stopData(Request $request): array
+    {
+        $data = $request->validate([
+            'planned_at' => ['required', 'date'],
+            'location' => ['required', 'string', 'max:120'],
+            'status' => ['required', Rule::in(array_keys(Shipment::STATUSES))],
+            'description' => ['required', 'string', 'max:200'],
+        ]);
+        $data['planned_at'] = Carbon::parse($data['planned_at']);
+
+        return $data;
+    }
+}

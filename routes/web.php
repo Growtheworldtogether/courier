@@ -1,6 +1,63 @@
 <?php
 
+use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\ChargeController;
+use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\ShipmentController;
+use App\Http\Controllers\Admin\TrackingController;
+use App\Models\Setting;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 Route::get('/', fn () => view('welcome'))->name('home');
 Route::get('/track/{number}', fn (string $number) => $number)->name('track.show');
+
+Route::get('/brand/logo', function () {
+    $path = Setting::get('brand_logo');
+    abort_unless($path && Storage::disk('public')->exists($path), 404);
+
+    return response(Storage::disk('public')->get($path), 200, [
+        'Content-Type' => Storage::disk('public')->mimeType($path),
+        'Cache-Control' => 'public, max-age=300',
+        'X-Content-Type-Options' => 'nosniff',
+    ]);
+})->name('brand.logo');
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('login', [AuthController::class, 'show'])->name('login');
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:20,1')->name('login.post');
+    Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::middleware(['auth', 'admin'])->group(function () {
+        Route::get('/', fn () => redirect()->route('admin.shipments.index'));
+
+        Route::resource('shipments', ShipmentController::class);
+        Route::get('shipments/{shipment}/label', [ShipmentController::class, 'label'])->name('shipments.label');
+        Route::get('shipments/{shipment}/receipt', [ShipmentController::class, 'receipt'])->name('shipments.receipt');
+
+        Route::controller(TrackingController::class)->prefix('shipments/{shipment}')->name('shipments.')->group(function () {
+            Route::post('advance', 'advance')->name('advance');
+            Route::post('auto', 'auto')->name('auto');
+            Route::post('hold', 'hold')->name('hold');
+            Route::post('resume', 'resume')->name('resume');
+            Route::post('events', 'storeEvent')->name('events.store');
+            Route::put('events/{event}', 'updateEvent')->name('events.update');
+            Route::delete('events/{event}', 'destroyEvent')->name('events.destroy');
+            Route::post('stops', 'storeStop')->name('stops.store');
+            Route::put('stops/{stop}', 'updateStop')->name('stops.update');
+            Route::delete('stops/{stop}', 'destroyStop')->name('stops.destroy');
+            Route::post('route/rebuild', 'rebuild')->name('route.rebuild');
+        });
+
+        Route::post('shipments/{shipment}/charges', [ChargeController::class, 'store'])->name('shipments.charges.store');
+        Route::post('shipments/{shipment}/charges/{charge}/paid', [ChargeController::class, 'paid'])->name('shipments.charges.paid');
+        Route::delete('shipments/{shipment}/charges/{charge}', [ChargeController::class, 'destroy'])->name('shipments.charges.destroy');
+
+        Route::get('settings/branding', [SettingsController::class, 'branding'])->name('settings.branding');
+        Route::post('settings/branding', [SettingsController::class, 'saveBranding']);
+        Route::get('settings/services', [SettingsController::class, 'services'])->name('settings.services');
+        Route::put('settings/services/{service}', [SettingsController::class, 'saveService'])->name('settings.services.update');
+        Route::get('settings/payments', [SettingsController::class, 'payments'])->name('settings.payments');
+        Route::post('settings/payments', [SettingsController::class, 'savePayment']);
+    });
+});

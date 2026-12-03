@@ -22,6 +22,14 @@ class Shipment extends Model
 
     protected $guarded = ['id', 'tracking_number'];
 
+    protected $attributes = [
+        'status' => 'booked',
+        'auto_advance' => true,
+        'pieces' => 1,
+        'billing' => 'P/P',
+        'shipping_charge' => 0,
+    ];
+
     protected function casts(): array
     {
         return [
@@ -90,12 +98,18 @@ class Shipment extends Model
 
     public function senderPlace(): string
     {
-        return trim($this->sender_city.', '.($this->sender_state ? $this->sender_state.' ' : '').$this->sender_country, ', ');
+        return static::place($this->sender_city, $this->sender_state, $this->sender_country);
     }
 
     public function receiverPlace(): string
     {
-        return trim($this->receiver_city.', '.($this->receiver_state ? $this->receiver_state.' ' : '').$this->receiver_country, ', ');
+        return static::place($this->receiver_city, $this->receiver_state, $this->receiver_country);
+    }
+
+    /** "Atlanta, GA, US" or "London, GB" */
+    public static function place(?string $city, ?string $state, ?string $country): string
+    {
+        return implode(', ', array_filter([trim((string) $city), trim((string) $state), $country], fn ($v) => $v !== '' && $v !== null));
     }
 
     /** Routing line for the label: "GA 303 9-01" for US, "GB LON 2-14" abroad. */
