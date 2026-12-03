@@ -12,7 +12,8 @@ use Illuminate\Support\Carbon;
  */
 class RoutePlanner
 {
-    public const HUB = 'Atlanta, GA, US';
+    /** Every shipment from or into the US passes through this hub. */
+    public const HUB = 'Sparta, TN, US';
 
     /** @return array<int, array{location: string, status: string, description: string, planned_at: Carbon}> */
     public static function draft(Shipment $s, ?CarbonInterface $start = null): array
@@ -45,7 +46,7 @@ class RoutePlanner
             $steps[] = ['in_transit', self::HUB, 'Arrived in United States'];
             $steps[] = ['customs', self::HUB, 'Import customs clearance in progress'];
             $steps[] = ['in_transit', self::HUB, 'Cleared customs'];
-            if ($s->receiver_city && ! str_starts_with($dest, 'Atlanta')) {
+            if ($s->receiver_city && $dest !== self::HUB) {
                 $steps[] = ['in_transit', $dest, 'Arrived at destination facility'];
             }
         }

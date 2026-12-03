@@ -238,7 +238,7 @@ class SiteController extends Controller
 
         $shipment->events()->create([
             'occurred_at' => now(),
-            'location' => RoutePlanner::HUB,
+            'location' => $shipment->senderPlace(),
             'status' => 'requested',
             'description' => 'Shipment request received; waiting for '.($request->input('handover') === 'pickup' ? 'pickup to be arranged' : 'drop-off at one of our locations'),
             'source' => 'website',

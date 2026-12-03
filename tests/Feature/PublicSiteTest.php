@@ -229,6 +229,30 @@ class PublicSiteTest extends TestCase
         $this->get('/track/'.$s->tracking_number)->assertOk()->assertSee('Your Courier Worldwide Express');
     }
 
+    public function test_us_shipments_go_through_sparta_tn_before_the_recipient(): void
+    {
+        $route = function (array $over) {
+            $s = Shipment::create($over + [
+                'service' => 'dom_budget', 'sender_name' => 'A', 'sender_address' => 'x', 'sender_city' => 'Atlanta', 'sender_state' => 'GA', 'sender_country' => 'US',
+                'receiver_name' => 'B', 'receiver_address' => 'y', 'receiver_city' => 'Dallas', 'receiver_state' => 'TX', 'receiver_country' => 'US',
+                'weight_lb' => 3, 'ship_date' => now(),
+            ]);
+
+            return collect(RoutePlanner::draft($s->load('serviceRow')))->pluck('location')->values()->all();
+        };
+        $domestic = $route([]);
+        $this->assertSame('Atlanta, GA, US', $domestic[0]);
+        $this->assertSame('Sparta, TN, US', $domestic[2]);
+        $this->assertSame('Dallas, TX, US', end($domestic));
+        $this->assertNotContains('Atlanta, GA, US', array_slice($domestic, 2, -1));
+
+        $export = $route(['service' => 'intl_priority', 'receiver_city' => 'Lagos', 'receiver_state' => null, 'receiver_country' => 'NG']);
+        $this->assertSame('Sparta, TN, US', $export[2]);
+
+        $import = $route(['service' => 'intl_priority', 'sender_city' => 'Lagos', 'sender_state' => null, 'sender_country' => 'NG']);
+        $this->assertContains('Sparta, TN, US', $import);
+    }
+
     public function test_unknown_pages_show_the_styled_not_found_page(): void
     {
         $this->get('/no-such-page')->assertNotFound()->assertSee("We Can't Find That Page", false)->assertSee('Back on Track');
