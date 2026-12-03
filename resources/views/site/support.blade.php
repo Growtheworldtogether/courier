@@ -45,8 +45,8 @@
                 <p>{{ $brand['brand_address'] ?: 'Atlanta, GA' }}</p>
             </div>
             <div class="svc-card">
-                <h3>Drop-off Locations in Georgia</h3>
-                @forelse ($dropoffs as $d)<p>{{ $d }}</p>@empty<p>Drop-off is in Georgia only. Ask us for the nearest location, or choose pickup when you book.</p>@endforelse
+                <h3>Drop-off Locations</h3>
+                @forelse ($dropoffs as $d)<p>{{ $d }}</p>@empty<p>Use "Find Closest {{ $brand['brand_name'] }} Location" at the top of the page to search by ZIP code, city or state, or choose pickup when you book.</p>@endforelse
             </div>
         </div>
     </div>

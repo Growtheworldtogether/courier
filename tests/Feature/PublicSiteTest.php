@@ -153,8 +153,8 @@ class PublicSiteTest extends TestCase
     {
         $this->get('/')->assertOk()->assertSee('Find Closest')->assertSee('Service Alerts')->assertSee('United States - English')->assertSee(route('support'), false)
             ->assertSee('There are no service alerts right now.')->assertDontSee('aria-label="1 alert"', false);
-        \App\Models\Setting::put(['brand_alert' => 'Snow may delay deliveries.', 'brand_dropoffs' => "Atlanta Hub, 1 Main St, Atlanta, GA"]);
-        $this->get('/')->assertSee('Snow may delay deliveries.')->assertSee('aria-label="1 alert"', false)->assertSee('Drop-off locations in Georgia')->assertSee('Atlanta Hub, 1 Main St, Atlanta, GA');
+        \App\Models\Setting::put(['brand_alert' => 'Snow may delay deliveries.', 'brand_dropoffs' => "Atlanta Hub, 1 Main St, Atlanta, GA\nSeattle Shop, 4 Pike St, Seattle, WA"]);
+        $this->get('/')->assertSee('Snow may delay deliveries.')->assertSee('aria-label="1 alert"', false)->assertSee('Seattle Shop, 4 Pike St, Seattle, WA')->assertSee('ZIP code, city or state')->assertDontSee('Georgia only');
     }
 
     public function test_unknown_pages_show_the_styled_not_found_page(): void

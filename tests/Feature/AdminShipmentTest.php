@@ -213,12 +213,11 @@ class AdminShipmentTest extends TestCase
         $this->delete("/admin/shipments/{$s->tracking_number}/events/{$other->events()->first()->id}")->assertNotFound();
     }
 
-    public function test_drop_off_locations_must_be_in_georgia(): void
+    public function test_drop_off_locations_can_be_in_any_state(): void
     {
         $this->actingAs(\App\Models\User::factory()->create(['is_admin' => true]));
         $base = ['brand_name' => 'X', 'brand_legal_name' => 'X', 'brand_color' => '#000000', 'brand_accent' => '#abcdef', 'tracking_prefix' => 'YC'];
-        $this->post('/admin/settings/branding', $base + ['brand_dropoffs' => "1 Main St, Atlanta, GA\n5 Oak Ave, Austin, TX"])->assertSessionHasErrors('brand_dropoffs');
-        $this->post('/admin/settings/branding', $base + ['brand_dropoffs' => "1 Main St, Atlanta, GA\n2 Elm St, Savannah, Georgia"])->assertSessionDoesntHaveErrors('brand_dropoffs');
+        $this->post('/admin/settings/branding', $base + ['brand_dropoffs' => "1 Main St, Atlanta, GA\n5 Oak Ave, Austin, TX 78701\n9 Pine Rd, Denver, CO"])->assertSessionDoesntHaveErrors('brand_dropoffs');
     }
 
     public function test_branding_prefix_logo_and_payment_settings(): void

@@ -26,11 +26,18 @@
             <button type="button" class="util-btn util-loc" data-menu="loc-menu" aria-expanded="false" aria-controls="loc-menu">
                 @include('site._icon', ['name' => 'pin'])<span class="u">Find Closest {{ $brand['brand_name'] }} Location</span><i class="chev" aria-hidden="true"></i>
             </button>
-            <div class="util-menu" id="loc-menu" hidden>
-                <h3>Drop-off locations in Georgia</h3>
-                @forelse ($dropoffs as $d)<p>{{ $d }}</p>@empty<p>Drop-off is in Georgia only. We confirm your nearest location when you book.</p>@endforelse
-                @if ($brand['brand_hours'])<p class="muted">{{ $brand['brand_hours'] }}</p>@endif
-                <p><a class="link link-chev" href="{{ $mapUrl }}" target="_blank" rel="noopener">View on a Map</a></p>
+            <div class="util-menu util-loc-menu" id="loc-menu" hidden>
+                <h3>Find a {{ $brand['brand_name'] }} location</h3>
+                <form id="loc-form" action="https://www.google.com/maps/search/" method="get" target="_blank" data-brand="{{ $brand['brand_name'] }}">
+                    <input type="hidden" name="api" value="1">
+                    <input type="hidden" name="query" value="">
+                    <label class="sr-only" for="loc-q">ZIP code, city or state</label>
+                    <div class="loc-row"><input class="loc-input" id="loc-q" type="text" autocomplete="off" placeholder="ZIP code, city or state" maxlength="80"><button class="btn btn-accent" type="submit">Search</button></div>
+                </form>
+                @if ($dropoffs)
+                    <div class="loc-list" id="loc-list">@foreach ($dropoffs as $d)<p data-loc="{{ strtolower($d) }}">{{ $d }}</p>@endforeach</div>
+                    <p class="muted" id="loc-none" hidden>No saved location matches. Use Search to look on the map.</p>
+                @endif
             </div>
         </div>
         <div class="util-right">
@@ -208,6 +215,15 @@
             b.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
     });
+    var lf = document.getElementById('loc-form'), lq = document.getElementById('loc-q');
+    if (lf) {
+        lf.addEventListener('submit', function () { lf.elements.query.value = lf.dataset.brand + ' near ' + (lq.value.trim() || 'me'); });
+        lq.addEventListener('input', function () {
+            var v = lq.value.trim().toLowerCase(), shown = 0;
+            document.querySelectorAll('#loc-list [data-loc]').forEach(function (p) { var ok = !v || p.dataset.loc.indexOf(v) > -1; p.hidden = !ok; if (ok) shown++; });
+            var none = document.getElementById('loc-none'); if (none) none.hidden = !(v && !shown);
+        });
+    }
     document.addEventListener('click', function (e) { if (!e.target.closest('.util-menu')) closeAll(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
 })();

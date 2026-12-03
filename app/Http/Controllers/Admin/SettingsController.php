@@ -33,14 +33,7 @@ class SettingsController extends Controller
             'brand_phone' => ['nullable', 'string', 'max:40'],
             'brand_email' => ['nullable', 'email', 'max:120'],
             'brand_hours' => ['nullable', 'string', 'max:160'],
-            'brand_dropoffs' => ['nullable', 'string', 'max:1500', function ($attr, $value, $fail) {
-                foreach (preg_split('/\R/', (string) $value) as $line) {
-                    if (trim($line) !== '' && ! preg_match('/(,\s*GA\b|\bGeorgia\b)/i', $line)) {
-                        $fail('Drop-off locations must be in Georgia. Add ", GA" to: '.trim($line));
-                        return;
-                    }
-                }
-            }],
+            'brand_dropoffs' => ['nullable', 'string', 'max:3000'],
             'brand_alert' => ['nullable', 'string', 'max:300'],
             'social_facebook' => ['nullable', 'url', 'max:200'],
             'social_instagram' => ['nullable', 'url', 'max:200'],

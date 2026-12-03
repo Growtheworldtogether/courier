@@ -824,3 +824,12 @@ a.sup-tile .link { margin-top: auto; padding-top: 16px; }
 .util-menu[hidden] { display: none; }
 .util-menu h3 { font-size: 16px; font-weight: 500; margin: 0 0 8px; }
 .util-menu p { margin: 0 0 6px; }
+
+.util-loc-menu { width: 360px; }
+.util .loc-row { display: flex; gap: 8px; margin: 4px 0 12px; }
+.util .loc-input { flex: 1; min-width: 0; height: 40px; border: 1px solid #8d8d8d; border-radius: 4px; padding: 0 12px; font: inherit; color: var(--ink); }
+.util .loc-input:focus { outline: 2px solid #0a5fb4; outline-offset: 1px; }
+.util .loc-row .btn { height: 40px; padding: 0 18px; }
+.util .loc-list { max-height: 180px; overflow: auto; margin-bottom: 6px; }
+.util .loc-list p[hidden] { display: none; }
+.util .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
