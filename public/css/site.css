@@ -735,3 +735,4 @@ textarea.fl-input { height: auto; padding-top: 24px; resize: vertical; min-heigh
 }
 .td-card.tl { margin-top: 28px; }
 .tl-rows li > a.link-chev { align-self: center; }
+.lookup-help { margin-left: 0; }

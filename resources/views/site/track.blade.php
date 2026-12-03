@@ -16,8 +16,6 @@
                 <button class="btn btn-accent" type="submit">Track</button>
             </div>
             <div class="lookup-links">
-                <a class="link link-chev" href="{{ route('shipping') }}#create">Create a Shipment</a>
-                <a class="link link-chev" href="{{ route('services') }}#delivery">Delivery Times and Services</a>
                 <a class="link lookup-help" href="#safe" id="help-link">Help @include('site._icon', ['name' => 'external'])</a>
             </div>
         </form>
