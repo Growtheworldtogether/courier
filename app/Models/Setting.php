@@ -24,6 +24,11 @@ class Setting extends Model
         'brand_phone' => null,
         'brand_email' => null,
         'brand_hours' => 'Mon-Fri 8:00 am - 6:00 pm · Sat 9:00 am - 1:00 pm',
+        'social_facebook' => null,
+        'social_instagram' => null,
+        'social_x' => null,
+        'social_linkedin' => null,
+        'social_youtube' => null,
         'tracking_prefix' => 'GW',
     ];
 

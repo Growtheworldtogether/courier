@@ -62,7 +62,7 @@
                     <li><a href="{{ route('track') }}">Track a Package</a></li>
                     <li><a href="{{ route('home') }}#help">Shipping Questions</a></li>
                     <li><a href="{{ route('shipping') }}#options">Delivery Times</a></li>
-                    <li><a href="{{ $mapUrl }}" target="_blank" rel="noopener">Find Our Hub</a></li>
+                    <li><a href="{{ route('track') }}#safe">Protect Against Fraud</a></li>
                 </ul>
             </div>
             <div>
@@ -75,7 +75,7 @@
                 </ul>
             </div>
             <div>
-                <h4>Services</h4>
+                <h4>Products &amp; Services</h4>
                 <ul>
                     <li><a href="{{ route('services') }}#express">Express Parcels</a></li>
                     <li><a href="{{ route('services') }}#air">Air Cargo</a></li>
@@ -84,14 +84,35 @@
                 </ul>
             </div>
             <div>
-                <h4>Contact Us</h4>
-                <ul>
-                    <li>{{ $brand['brand_address'] ?: 'Atlanta, GA' }}</li>
-                    @if ($brand['brand_hours'])<li>{{ $brand['brand_hours'] }}</li>@endif
-                    @if ($phoneHref)<li><a href="{{ $phoneHref }}">{{ $brand['brand_phone'] }}</a></li>@endif
-                    @if ($brand['brand_email'])<li><a href="mailto:{{ $brand['brand_email'] }}">{{ $brand['brand_email'] }}</a></li>@endif
-                </ul>
+                <h4>Connect With Us</h4>
+                @php
+                    $socials = array_filter([
+                        'facebook' => $brand['social_facebook'], 'x' => $brand['social_x'],
+                        'instagram' => $brand['social_instagram'], 'linkedin' => $brand['social_linkedin'],
+                        'youtube' => $brand['social_youtube'],
+                    ]);
+                @endphp
+                @if ($socials)
+                    <ul class="footer-social">
+                        @foreach ($socials as $net => $url)
+                            <li><a href="{{ $url }}" target="_blank" rel="noopener"><span class="soc">@include('site._social', ['name' => $net])</span>{{ ucfirst($net === 'x' ? 'X' : $net) }}</a></li>
+                        @endforeach
+                    </ul>
+                @else
+                    <ul class="footer-social">
+                        @foreach (['facebook' => 'Facebook', 'x' => 'X', 'instagram' => 'Instagram', 'linkedin' => 'LinkedIn', 'youtube' => 'YouTube'] as $net => $lbl)
+                            <li><span class="soc">@include('site._social', ['name' => $net])</span>{{ $lbl }}</li>
+                        @endforeach
+                    </ul>
+                    <p class="footer-note">Add your links in Branding settings.</p>
+                @endif
             </div>
+        </div>
+        <div class="footer-contact">
+            <span>{{ $brand['brand_address'] ?: 'Atlanta, GA' }}</span>
+            @if ($brand['brand_hours'])<span>{{ $brand['brand_hours'] }}</span>@endif
+            @if ($phoneHref)<span><a href="{{ $phoneHref }}">{{ $brand['brand_phone'] }}</a></span>@endif
+            @if ($brand['brand_email'])<span><a href="mailto:{{ $brand['brand_email'] }}">{{ $brand['brand_email'] }}</a></span>@endif
         </div>
         <div class="footer-legal">
             <span><a href="{{ route('home') }}">Home</a></span>

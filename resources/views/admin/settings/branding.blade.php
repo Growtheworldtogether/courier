@@ -39,6 +39,17 @@
                     <input class="input" id="brand_hours" name="brand_hours" maxlength="160" value="{{ old('brand_hours', $b['brand_hours']) }}">
                     <div class="hint">Shown on the website, e.g. "Mon-Fri 8:00 am - 6:00 pm · Sat 9:00 am - 1:00 pm".</div>
                 </div>
+                <div class="field">
+                    <label>Social links <span class="muted">(optional)</span></label>
+                    <div class="hint" style="margin-bottom:8px">Shown as icons in the website footer. Leave blank to hide an icon.</div>
+                    <div class="cols cols-2">
+                        <div class="field"><label for="social_facebook" style="font-weight:500">Facebook</label><input class="input input-sm" id="social_facebook" name="social_facebook" value="{{ old('social_facebook', $b['social_facebook']) }}" placeholder="https://facebook.com/...">@error('social_facebook')<div class="err">{{ $message }}</div>@enderror</div>
+                        <div class="field"><label for="social_instagram" style="font-weight:500">Instagram</label><input class="input input-sm" id="social_instagram" name="social_instagram" value="{{ old('social_instagram', $b['social_instagram']) }}" placeholder="https://instagram.com/...">@error('social_instagram')<div class="err">{{ $message }}</div>@enderror</div>
+                        <div class="field"><label for="social_x" style="font-weight:500">X (Twitter)</label><input class="input input-sm" id="social_x" name="social_x" value="{{ old('social_x', $b['social_x']) }}" placeholder="https://x.com/...">@error('social_x')<div class="err">{{ $message }}</div>@enderror</div>
+                        <div class="field"><label for="social_linkedin" style="font-weight:500">LinkedIn</label><input class="input input-sm" id="social_linkedin" name="social_linkedin" value="{{ old('social_linkedin', $b['social_linkedin']) }}" placeholder="https://linkedin.com/...">@error('social_linkedin')<div class="err">{{ $message }}</div>@enderror</div>
+                        <div class="field"><label for="social_youtube" style="font-weight:500">YouTube</label><input class="input input-sm" id="social_youtube" name="social_youtube" value="{{ old('social_youtube', $b['social_youtube']) }}" placeholder="https://youtube.com/...">@error('social_youtube')<div class="err">{{ $message }}</div>@enderror</div>
+                    </div>
+                </div>
                 <div class="cols cols-2">
                     <div class="field"><label for="brand_phone">Phone</label><input class="input" id="brand_phone" name="brand_phone" maxlength="40" value="{{ old('brand_phone', $b['brand_phone']) }}"></div>
                     <div class="field">
