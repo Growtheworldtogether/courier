@@ -28,6 +28,18 @@ class SiteController extends Controller
         return view('site.services', ['services' => Service::active()->get()]);
     }
 
+    public function support()
+    {
+        return view('site.support');
+    }
+
+    public function legal(string $page)
+    {
+        abort_unless(isset(\App\Support\LegalText::PAGES[$page]), 404);
+
+        return view('site.legal', ['page' => $page, 'doc' => \App\Support\LegalText::get($page, \App\Models\Setting::allValues())]);
+    }
+
     public function track(Request $request)
     {
         $input = (string) $request->query('number', '');

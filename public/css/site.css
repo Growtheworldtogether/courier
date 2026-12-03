@@ -783,3 +783,25 @@ textarea.fl-input { height: auto; padding-top: 24px; resize: vertical; min-heigh
     .svc-card { padding: 24px; min-height: 0; }
     .svc-offer .wrap { padding-left: 20px; padding-right: 20px; }
 }
+
+/* Support, legal and not-found pages */
+.sup-tiles { margin-top: 40px; }
+a.sup-tile { text-decoration: none; color: inherit; }
+a.sup-tile:hover { box-shadow: 0 6px 18px rgba(0,0,0,.14); }
+a.sup-tile .link { margin-top: auto; padding-top: 16px; }
+.sup-h { font-size: 32px; line-height: 40px; font-weight: 400; margin: 64px 0 0; text-align: center; }
+.sup-h.title-rule::after { margin-left: auto; margin-right: auto; }
+.sup-contact { margin: 40px 0 72px; }
+.sup-contact .svc-card { min-height: 0; }
+.sup-contact .svc-card p + p { margin-top: 6px; }
+.legal { max-width: 860px; margin: 28px 0 72px; }
+.legal-intro { font-size: 20px; line-height: 30px; margin-bottom: 12px; }
+.legal h2 { font-size: 24px; line-height: 32px; font-weight: 500; margin: 36px 0 10px; }
+.legal p { font-size: 16px; line-height: 26px; }
+.nf .page-title { max-width: 520px; }
+.nf-links { padding-top: 56px; text-align: center; }
+.nf-links .svc-links { text-align: left; }
+@media (max-width: 760px) {
+    .sup-h { font-size: 26px; line-height: 34px; margin-top: 48px; }
+    .legal-intro { font-size: 17px; line-height: 26px; }
+}

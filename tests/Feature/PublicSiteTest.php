@@ -137,6 +137,23 @@ class PublicSiteTest extends TestCase
         $this->get('/track')->assertOk()->assertSee('up to 25 tracking numbers')->assertSee('Recently Tracked');
     }
 
+    public function test_support_and_legal_pages_render_and_the_footer_links_to_them(): void
+    {
+        \App\Models\Setting::put(['brand_email' => 'help@yourcourier.example', 'brand_dropoffs' => "Atlanta Hub, 1 Main St\nDecatur Shop, 2 Elm St"]);
+        $this->get('/support')->assertOk()->assertSee('Help and Support Center')->assertSee('How do I pay?')->assertSee('Decatur Shop, 2 Elm St')->assertSee('help@yourcourier.example')
+            ->assertSee('bank transfer')->assertDontSee('Stay Safe')->assertDontSee('Saturday');
+        foreach (['terms' => 'Terms and Conditions', 'privacy' => 'Privacy Notice', 'cookies' => 'Cookie Settings'] as $url => $title) {
+            $this->get('/'.$url)->assertOk()->assertSee($title);
+        }
+        $this->get('/cookies')->assertSee('Clear Recently Tracked');
+        $this->get('/')->assertOk()->assertSee(route('terms'), false)->assertSee(route('privacy'), false)->assertSee(route('cookies'), false)->assertSee(route('support'), false);
+    }
+
+    public function test_unknown_pages_show_the_styled_not_found_page(): void
+    {
+        $this->get('/no-such-page')->assertNotFound()->assertSee("We Can't Find That Page", false)->assertSee('Back on Track');
+    }
+
     public function test_declined_request_disappears_from_tracking(): void
     {
         $this->post('/shipping', $this->request());

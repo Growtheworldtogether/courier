@@ -4,20 +4,13 @@
         ['Schedule Regular Pickups', 'Daily or weekly collections from your shop, office or warehouse.', 'See Pickup Options', route('shipping').'#create'],
         ['Ship Pallets and Freight', 'Bulk & Freight for 150 lbs. and up, plus air and ocean cargo.', 'Explore Freight', route('services').'#air'],
         ['Same-Day Across Atlanta', 'Our own drivers get your orders to customers the same day.', 'Learn More', route('services').'#local'],
-        ['Talk to Our Team', 'Tell us what you ship and we\'ll find the right service and rate.', 'Contact Us', '#help'],
+        ['Talk to Our Team', 'Tell us what you ship and we\'ll find the right service and rate.', 'Contact Us', route('support').'#contact'],
     ];
     $personal = [
         ['Send a Package Today', 'Book online in minutes and get your tracking number straight away.', 'Create a Shipment', route('shipping').'#create'],
         ['Ship to Family Abroad', 'Boxes, barrels and gifts to Africa, Europe and the Caribbean.', 'See Destinations', route('services').'#ocean'],
-        ['Drop Off Near You', 'Bring your package to one of our drop-off locations, or we come to you.', 'Find a Drop-Off', '#help'],
+        ['Drop Off Near You', 'Bring your package to one of our drop-off locations, or we come to you.', 'Find a Drop-Off', route('support').'#contact'],
         ['Follow Every Step', 'Track your package from drop-off to your door on any phone.', 'Track a Package', route('track')],
-    ];
-    $faqs = [
-        ['What can\'t I ship?', 'We can\'t accept anything flammable, explosive or illegal, loose lithium batteries, aerosols, perishable food without approval, cash or firearms. If you\'re not sure about an item, ask us before you book.'],
-        ['How long does customs take?', 'Most shipments clear customs within one to three business days. If customs needs documents or duties from you, your tracking page will show exactly what to do.'],
-        ['How do I pay for my shipment?', 'You pay when we receive your package at one of our drop-off locations or when our driver picks it up. Duties and taxes for international shipments are shown on your tracking page if they are due.'],
-        ['Can you pick up from my home or business?', 'Yes. Choose "Pick it up from me" when you create your shipment and we\'ll call you to arrange a time.'],
-        ['Do you deliver on Saturdays?', 'Saturday delivery is available with Worldwide Standard for most regions, and our local drivers run Saturday deliveries across metro Atlanta.'],
     ];
 @endphp
 @section('content')
@@ -38,16 +31,16 @@
                 <input class="input" name="number" aria-label="Tracking number" placeholder="Tracking Number" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required>
                 <button class="btn btn-accent" type="submit">Track</button>
             </form>
-            <p class="track-help">Can't find your tracking number? <a href="#help">Get Help</a></p>
+            <p class="track-help">Can't find your tracking number? <a href="{{ route('support') }}">Get Help</a></p>
             <div class="track-links">
                 <a href="{{ route('shipping') }}#create">@include('site._solid', ['name' => 'box'])Create a Shipment</a>
                 <a href="{{ route('services') }}#delivery">@include('site._solid', ['name' => 'clock'])Delivery Times</a>
-                <a href="#help">@include('site._solid', ['name' => 'help'])Get Support</a>
+                <a href="{{ route('support') }}">@include('site._solid', ['name' => 'help'])Get Support</a>
             </div>
         </div>
         <div class="tiles">
             <a class="tile" href="{{ route('shipping') }}">@include('site._art', ['name' => 'shipping', 'fallback' => 'truck', 'class' => 'tile-art'])<span>Shipping</span></a>
-            <a class="tile" href="#help">@include('site._art', ['name' => 'help', 'fallback' => 'help', 'class' => 'tile-art'])<span>How Can We Help You?</span></a>
+            <a class="tile" href="{{ route('support') }}">@include('site._art', ['name' => 'help', 'fallback' => 'help', 'class' => 'tile-art'])<span>How Can We Help You?</span></a>
         </div>
     </div>
 </div>
@@ -131,17 +124,7 @@
 <section class="sec" id="help" style="padding-top: 24px">
     <div class="wrap">
         <h2 class="title title-rule title-center">Shipping Questions</h2>
-        <div class="faq">
-            @foreach ($faqs as [$q, $a])
-                <details><summary>{{ $q }}</summary><p>{{ $a }}</p></details>
-            @endforeach
-            @php
-                $contact = 'Our headquarters is at '.($brand['brand_address'] ?: 'Atlanta, GA').($brand['brand_hours'] ? ' ('.$brand['brand_hours'].')' : '')
-                    .($dropoffs ? '. Drop-off locations: '.implode('; ', $dropoffs) : '')
-                    .($brand['brand_phone'] ? ', call '.$brand['brand_phone'] : '').($brand['brand_email'] ? ', or email '.$brand['brand_email'] : '').'.';
-            @endphp
-            <details><summary>How do I contact you?</summary><p>{{ $contact }}</p></details>
-        </div>
+        @include('site._faq')
     </div>
 </section>
 @push('scripts')

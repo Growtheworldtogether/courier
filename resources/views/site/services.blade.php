@@ -27,7 +27,7 @@
         ['Create a Shipment', route('shipping').'#create'],
         ['Where Is My Tracking Number?', route('track').'#safe'],
         ['Schedule a Pickup', route('shipping').'#create'],
-        ['Shipping Questions', route('home').'#help'],
+        ['Shipping Questions', route('support').'#faq'],
     ];
 @endphp
 @section('content')
@@ -161,7 +161,7 @@
 <section class="svc-block">
     <div class="wrap">
         <h2 class="title-center title-rule">Who We Ship For</h2>
-        <p class="svc-intro svc-center">Not sure which service fits? <a href="{{ route('home') }}#help">Talk to our team</a> and tell us what you ship.</p>
+        <p class="svc-intro svc-center">Not sure which service fits? <a href="{{ route('support') }}#contact">Talk to our team</a> and tell us what you ship.</p>
         <div class="svc-three">
             <article class="svc-card"><h3>Individuals</h3><p>Gifts, documents, barrels and household goods to loved ones at home and abroad. Drop off at one of our locations or we pick up.</p></article>
             <article class="svc-card"><h3>Online Sellers</h3><p>Regular pickups, same-day local delivery and international shipping for stores that sell online. One tracking link per order.</p></article>

@@ -15,6 +15,10 @@ Route::get('/shipping', [SiteController::class, 'shipping'])->name('shipping');
 Route::get('/shipping/quote', [SiteController::class, 'quote'])->middleware('throttle:60,1')->name('shipping.quote');
 Route::post('/shipping', [SiteController::class, 'storeShipment'])->middleware('throttle:shipment-requests')->name('shipping.store');
 Route::get('/services', [SiteController::class, 'services'])->name('services');
+Route::get('/support', [SiteController::class, 'support'])->name('support');
+Route::get('/terms', fn () => app(SiteController::class)->legal('terms'))->name('terms');
+Route::get('/privacy', fn () => app(SiteController::class)->legal('privacy'))->name('privacy');
+Route::get('/cookies', fn () => app(SiteController::class)->legal('cookies'))->name('cookies');
 Route::get('/track', [SiteController::class, 'track'])->middleware('throttle:60,1')->name('track');
 Route::get('/track/{number}', [SiteController::class, 'trackShow'])->middleware('throttle:60,1')->where('number', '[A-Za-z0-9 -]{1,40}')->name('track.show');
 

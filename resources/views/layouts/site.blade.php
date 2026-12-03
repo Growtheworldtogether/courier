@@ -24,7 +24,7 @@
         <div class="util-right">
             @if ($brand['brand_hours'])<span>{{ $brand['brand_hours'] }}</span>@endif
             @if ($phoneHref)<a href="{{ $phoneHref }}">{{ $brand['brand_phone'] }}</a>@endif
-            <a href="{{ route('home') }}#help">Support</a>
+            <a href="{{ route('support') }}">Support</a>
         </div>
     </div>
 </div>
@@ -59,8 +59,9 @@
                 <h4 class="foot-head">Support<span class="foot-chev" aria-hidden="true"></span></h4>
                 <div class="foot-body">
                     <ul>
+                        <li><a href="{{ route('support') }}">Help and Support Center</a></li>
                         <li><a href="{{ route('track') }}">Track a Package</a></li>
-                        <li><a href="{{ route('home') }}#help">Shipping Questions</a></li>
+                        <li><a href="{{ route('support') }}#faq">Shipping Questions</a></li>
                         <li><a href="{{ route('services') }}#delivery">Delivery Times</a></li>
                     </ul>
                 </div>
@@ -124,6 +125,9 @@
                     <span><a href="{{ route('home') }}">Home</a></span>
                     <span><a href="{{ route('shipping') }}#create">Ship Now</a></span>
                     <span><a href="{{ route('track') }}">Tracking</a></span>
+                    <span><a href="{{ route('terms') }}">Terms and Conditions</a></span>
+                    <span><a href="{{ route('privacy') }}">Privacy Notice</a></span>
+                    <span><a href="{{ route('cookies') }}">Cookie Settings</a></span>
                 </div>
             </div>
         </div>
