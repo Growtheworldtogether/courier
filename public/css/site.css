@@ -736,3 +736,20 @@ textarea.fl-input { height: auto; padding-top: 24px; resize: vertical; min-heigh
 .td-card.tl { margin-top: 28px; }
 .tl-rows li > a.link-chev { align-self: center; }
 .lookup-help { margin-left: 0; }
+
+/* Footer sized to match the UPS footer (14px links, 20px headings, 60px sides) */
+@media (min-width: 761px) {
+    .footer { padding: 24px 0 48px; }
+    .footer > .wrap { max-width: none; padding-left: 60px; padding-right: 60px; }
+    .footer-cols { gap: 0; }
+    .footer h4, .foot-head { font-size: 20px; line-height: 30px; margin: 0 0 72px; }
+    .footer ul { gap: 22px; font-size: 14px; line-height: 21px; padding-left: 20px; }
+    .footer-social { gap: 22px; }
+    .footer-social li, .footer-social a { gap: 16px; }
+    .footer-social .soc { width: 22px; height: 22px; }
+    .footer-social .soc svg { width: 12px; height: 12px; }
+    .footer-note { font-size: 12px; margin: 14px 0 0 20px; }
+    .footer-contact { font-size: 14px; margin: 32px 0 0 20px; }
+    .footer-legal { margin-top: 60px; padding-top: 16px; font-size: 14px; row-gap: 20px; }
+    .footer .copy { font-size: 14px; margin: 20px 0 0; }
+}
