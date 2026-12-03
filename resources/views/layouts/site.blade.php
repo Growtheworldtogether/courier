@@ -21,7 +21,6 @@
 <a class="skip" href="#main">Skip to content</a>
 <div class="util">
     <div class="wrap">
-        <div class="util-left">@include('site._solid', ['name' => 'pin'])<a href="{{ $mapUrl }}" target="_blank" rel="noopener">Find Our Atlanta Hub</a></div>
         <div class="util-right">
             @if ($brand['brand_hours'])<span>{{ $brand['brand_hours'] }}</span>@endif
             @if ($phoneHref)<a href="{{ $phoneHref }}">{{ $brand['brand_phone'] }}</a>@endif

@@ -58,7 +58,7 @@ button { font-family: inherit; }
 .util a { color: var(--ink); }
 .util-left { display: flex; align-items: center; gap: 10px; }
 .util-left svg { width: 20px; height: 20px; }
-.util-right { display: flex; gap: 28px; }
+.util-right { display: flex; gap: 28px; margin-left: auto; }
 .header { background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.06); position: relative; z-index: 30; }
 .header .wrap { display: flex; align-items: center; gap: 36px; min-height: 104px; }
 .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--brand); font-weight: 700; font-size: 21px; flex: none; }
@@ -363,7 +363,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
     .band-card { margin: 0 24px; }
 }
 @media (max-width: 960px) {
-    .util .wrap { min-height: 44px; }
+    .util { display: none; }
     .util-right { display: none; }
     .header .wrap { min-height: 76px; gap: 16px; }
     .logo img { max-height: 48px; }
