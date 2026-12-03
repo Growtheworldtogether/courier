@@ -50,6 +50,18 @@
     </div>
 </div>
 
+@if ($s->isRequest())
+    <div class="hold-box" style="margin-bottom: 18px; background: #eef4ff; border-color: #c7d7fe">
+        <h2 style="color: #1d4ed8">Website request, waiting for you</h2>
+        <p style="margin-top: 6px">Sent {{ $s->created_at->format('M j, Y g:i a') }}. Check the details, set the shipping charge with <a href="{{ route('admin.shipments.edit', $s) }}">Edit details</a>, then confirm to start the route.</p>
+        @if ($s->customer_notes)<p style="margin-top: 8px"><strong>From the customer:</strong> {{ $s->customer_notes }}</p>@endif
+        <div class="btn-row" style="margin-top: 14px">
+            <form method="post" action="{{ route('admin.shipments.confirm', $s) }}">@csrf<button class="btn btn-ok" type="submit">Confirm and start route</button></form>
+            <form method="post" action="{{ route('admin.shipments.decline', $s) }}" data-confirm="Decline this request? The customer's tracking number will stop working.">@csrf<button class="btn btn-danger" type="submit">Decline</button></form>
+        </div>
+    </div>
+@endif
+
 <div class="grid-2 controls-first">
     <div class="stack">
         {{-- Tracking history --}}
@@ -188,7 +200,9 @@
         <div class="card">
             <div class="card-h"><h2>Movement</h2></div>
             <div class="card-b">
-                @if ($s->delivered_at)
+                @if ($s->isRequest() || $s->status === 'cancelled')
+                    <p class="muted" style="margin: 0">{{ $s->isRequest() ? 'Starts once you confirm the request.' : 'This request was declined.' }}</p>
+                @elseif ($s->delivered_at)
                     <p style="margin: 0"><strong>Delivered</strong> {{ $s->delivered_at->format('M j, Y g:i a') }}.</p>
                 @else
                     <form class="toggle" method="post" action="{{ route('admin.shipments.auto', $s) }}">
@@ -242,7 +256,7 @@
                     </form>
                 </details>
             </div>
-        @elseif (! $s->delivered_at)
+        @elseif (! $s->delivered_at && ! $s->isRequest() && $s->status !== 'cancelled')
             <div class="card">
                 <div class="card-h"><h2>Stop movement</h2></div>
                 <form class="card-b" method="post" action="{{ route('admin.shipments.hold', $s) }}">

@@ -5,12 +5,17 @@ use App\Http\Controllers\Admin\ChargeController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\ShipmentController;
 use App\Http\Controllers\Admin\TrackingController;
+use App\Http\Controllers\SiteController;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
-Route::get('/', fn () => view('welcome'))->name('home');
-Route::get('/track/{number}', fn (string $number) => $number)->name('track.show');
+Route::get('/', [SiteController::class, 'home'])->name('home');
+Route::get('/shipping', [SiteController::class, 'shipping'])->name('shipping');
+Route::post('/shipping', [SiteController::class, 'storeShipment'])->middleware('throttle:shipment-requests')->name('shipping.store');
+Route::get('/services', [SiteController::class, 'services'])->name('services');
+Route::get('/track', [SiteController::class, 'track'])->middleware('throttle:60,1')->name('track');
+Route::get('/track/{number}', [SiteController::class, 'trackShow'])->middleware('throttle:60,1')->where('number', '[A-Za-z0-9 -]{1,40}')->name('track.show');
 
 Route::get('/brand/logo', function () {
     $path = Setting::get('brand_logo');
@@ -36,6 +41,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('shipments/{shipment}/receipt', [ShipmentController::class, 'receipt'])->name('shipments.receipt');
 
         Route::controller(TrackingController::class)->prefix('shipments/{shipment}')->name('shipments.')->group(function () {
+            Route::post('confirm', 'confirm')->name('confirm');
+            Route::post('decline', 'decline')->name('decline');
             Route::post('advance', 'advance')->name('advance');
             Route::post('auto', 'auto')->name('auto');
             Route::post('hold', 'hold')->name('hold');

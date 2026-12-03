@@ -113,7 +113,8 @@ legend { font-size: 15px; font-weight: 650; padding: 0; margin-bottom: 14px; }
 /* Status chips */
 .chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--soft); color: var(--muted); white-space: nowrap; }
 .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.chip-booked { background: #eef1f5; color: #475467; }
+.chip-booked, .chip-cancelled { background: #eef1f5; color: #475467; }
+.chip-requested { background: #eef4ff; color: #1d4ed8; }
 .chip-picked_up, .chip-in_transit { background: #e8f0fe; color: #1d4ed8; }
 .chip-customs { background: #f3e8ff; color: #7e22ce; }
 .chip-out_for_delivery { background: #e0f2fe; color: #0369a1; }

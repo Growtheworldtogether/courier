@@ -28,6 +28,7 @@ class SettingsController extends Controller
             'brand_address' => ['nullable', 'string', 'max:200'],
             'brand_phone' => ['nullable', 'string', 'max:40'],
             'brand_email' => ['nullable', 'email', 'max:120'],
+            'brand_hours' => ['nullable', 'string', 'max:160'],
             'tracking_prefix' => ['required', 'regex:/^[A-Za-z]{2}$/'],
             'logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg', 'max:1024', 'dimensions:max_width=3000,max_height=3000'],
             'remove_logo' => ['nullable', 'boolean'],

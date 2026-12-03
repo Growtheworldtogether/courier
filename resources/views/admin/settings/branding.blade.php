@@ -34,6 +34,11 @@
                     <label for="brand_address">Address</label>
                     <input class="input" id="brand_address" name="brand_address" maxlength="200" value="{{ old('brand_address', $b['brand_address']) }}">
                 </div>
+                <div class="field">
+                    <label for="brand_hours">Opening hours</label>
+                    <input class="input" id="brand_hours" name="brand_hours" maxlength="160" value="{{ old('brand_hours', $b['brand_hours']) }}">
+                    <div class="hint">Shown on the website, e.g. "Mon-Fri 8:00 am - 6:00 pm · Sat 9:00 am - 1:00 pm".</div>
+                </div>
                 <div class="cols cols-2">
                     <div class="field"><label for="brand_phone">Phone</label><input class="input" id="brand_phone" name="brand_phone" maxlength="40" value="{{ old('brand_phone', $b['brand_phone']) }}"></div>
                     <div class="field">

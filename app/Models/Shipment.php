@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Shipment extends Model
 {
     public const STATUSES = [
+        'requested' => 'Request received',
         'booked' => 'Label created',
         'picked_up' => 'Picked up',
         'in_transit' => 'In transit',
@@ -18,7 +19,13 @@ class Shipment extends Model
         'delivered' => 'Delivered',
         'on_hold' => 'On hold',
         'exception' => 'Delivery exception',
+        'cancelled' => 'Cancelled',
     ];
+
+    public function isRequest(): bool
+    {
+        return $this->status === 'requested';
+    }
 
     protected $guarded = ['id', 'tracking_number'];
 

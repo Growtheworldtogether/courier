@@ -15,6 +15,29 @@ use Illuminate\Validation\Rule;
 /** Admin controls for movement, tracking history, the planned route and holds. */
 class TrackingController extends Controller
 {
+    /** Website request accepted: the planned route starts now. */
+    public function confirm(Shipment $shipment)
+    {
+        abort_unless($shipment->isRequest(), 404);
+
+        $shipment->update(['status' => 'booked', 'ship_date' => now()->toDateString()]);
+        $shipment->load('serviceRow');
+        foreach (RoutePlanner::draft($shipment, now()) as $i => $stop) {
+            $shipment->stops()->create([...$stop, 'position' => $i]);
+        }
+        Mover::catchUp($shipment);
+
+        return back()->with('ok', 'Request confirmed. The shipment is on its way along the planned route.');
+    }
+
+    public function decline(Shipment $shipment)
+    {
+        abort_unless($shipment->isRequest(), 404);
+        $shipment->update(['status' => 'cancelled', 'auto_advance' => false]);
+
+        return redirect()->route('admin.shipments.index')->with('ok', 'Request '.$shipment->prettyNumber().' declined.');
+    }
+
     public function advance(Shipment $shipment)
     {
         $stop = Mover::advance($shipment);

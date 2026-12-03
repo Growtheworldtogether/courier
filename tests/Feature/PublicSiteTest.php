@@ -1,0 +1,130 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\PaymentMethod;
+use App\Models\Shipment;
+use App\Models\User;
+use App\Support\Mover;
+use App\Support\RoutePlanner;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PublicSiteTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function request(array $over = []): array
+    {
+        return array_merge([
+            'service' => 'dom_accelerated', 't' => time() - 60,
+            'sender_name' => 'Ada Obi', 'sender_phone' => '404 555 0101', 'sender_address' => 'Ponce de Leon Ave', 'sender_city' => 'Atlanta', 'sender_state' => 'GA', 'sender_country' => 'US',
+            'receiver_name' => 'Tom Reed', 'receiver_phone' => '313 555 0199', 'receiver_address' => 'Woodward Ave', 'receiver_city' => 'Detroit', 'receiver_state' => 'MI', 'receiver_country' => 'US',
+            'pieces' => 1, 'weight_lb' => 4, 'contents' => 'Books', 'handover' => 'pickup',
+        ], $over);
+    }
+
+    private function shipment(): Shipment
+    {
+        $s = Shipment::create([
+            'service' => 'intl_priority', 'sender_name' => 'Ada Obi', 'sender_address' => 'Secret Lane 7', 'sender_city' => 'Atlanta', 'sender_state' => 'GA', 'sender_country' => 'US',
+            'receiver_name' => 'Hidden Person', 'receiver_address' => 'Private Road 12', 'receiver_city' => 'London', 'receiver_country' => 'GB',
+            'weight_lb' => 3, 'ship_date' => now(),
+        ]);
+        foreach (RoutePlanner::draft($s->load('serviceRow')) as $i => $st) {
+            $s->stops()->create([...$st, 'position' => $i]);
+        }
+        Mover::catchUp($s);
+
+        return $s;
+    }
+
+    public function test_public_pages_render(): void
+    {
+        foreach (['/', '/shipping', '/services', '/track'] as $url) {
+            $this->get($url)->assertOk()->assertSee('Your Courier');
+        }
+        $this->get('/')->assertSee('Worldwide Priority')->assertSee('West Africa');
+        $this->get('/shipping')->assertSee('Bulk &amp; Freight', false)->assertSee('Worldwide Standard');
+    }
+
+    public function test_tracking_lookup_shows_progress_without_private_details(): void
+    {
+        $s = $this->shipment();
+
+        $this->get('/track?number='.urlencode(strtolower($s->prettyNumber())))->assertRedirect('/track/'.$s->tracking_number);
+        $page = $this->get('/track/'.$s->tracking_number)->assertOk();
+        $page->assertSee('Shipment information received')->assertSee('London, United Kingdom')->assertSee('Estimated delivery');
+        $page->assertDontSee('Hidden Person')->assertDontSee('Private Road')->assertDontSee('Secret Lane');
+
+        $this->get('/track?number=hello')->assertOk()->assertSee('doesn&#039;t look like a tracking number', false);
+        $this->get('/track/GW0000000000000000')->assertNotFound()->assertSee('couldn&#039;t find', false);
+    }
+
+    public function test_held_shipment_shows_notice_invoice_and_bank_details(): void
+    {
+        $s = $this->shipment();
+        PaymentMethod::create(['type' => 'bank_transfer', 'enabled' => true, 'config' => ['bank_name' => 'Truist', 'routing_number' => '061000104', 'account_number' => '99887766', 'swift' => null]]);
+        Mover::hold($s, 'Held at customs', "Customs needs the invoice.\n<script>alert(1)</script>");
+        $charge = $s->charges()->create(['type' => 'duties_taxes', 'description' => 'Import duties and taxes', 'amount' => 84.2]);
+
+        $page = $this->get('/track/'.$s->tracking_number)->assertOk();
+        $page->assertSee('Held at customs')->assertSee('Customs needs the invoice.')->assertSee('$84.20')
+            ->assertSee($charge->number)->assertSee('99887766')->assertSee('Your Courier LLC')
+            ->assertDontSee('<script>alert(1)</script>', false);
+
+        // Bank details only appear while something is owed.
+        $charge->forceFill(['status' => 'paid', 'paid_at' => now()])->save();
+        $this->get('/track/'.$s->tracking_number)->assertDontSee('99887766');
+    }
+
+    public function test_customer_creates_a_request_that_waits_for_admin(): void
+    {
+        $this->post('/shipping', $this->request())->assertRedirect();
+        $s = Shipment::firstOrFail();
+        $this->assertSame('requested', $s->status);
+        $this->assertSame('website', $s->source);
+        $this->assertSame(0, $s->stops()->count());
+        $this->assertStringContainsString('pickup', $s->customer_notes);
+
+        $this->get('/track/'.$s->tracking_number)->assertOk()->assertSee('Request received');
+
+        $this->travel(3)->days();
+        $this->get('/track/'.$s->tracking_number);
+        $this->assertSame('requested', $s->fresh()->status);
+
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+        $this->actingAs($admin)->get('/admin/shipments')->assertSee('1 new website request');
+        $this->post("/admin/shipments/{$s->tracking_number}/confirm")->assertSessionHas('ok');
+        $s->refresh();
+        $this->assertSame('booked', $s->status);
+        $this->assertGreaterThan(3, $s->stops()->count());
+    }
+
+    public function test_request_validation_and_spam_guards(): void
+    {
+        $this->post('/shipping', $this->request(['receiver_country' => 'GB']))->assertSessionHasErrors('service');
+        $this->post('/shipping', $this->request(['contents' => '']))->assertSessionHasErrors('contents');
+        $this->post('/shipping', $this->request(['website' => 'http://spam.example']))->assertSessionHasErrors();
+        $this->post('/shipping', $this->request(['t' => time()]))->assertSessionHasErrors();
+        $this->assertSame(0, Shipment::count());
+
+        cache()->flush(); // start the rate limit afresh
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/shipping', $this->request());
+        }
+        $this->post('/shipping', $this->request())->assertStatus(429);
+        $this->assertSame(5, Shipment::count());
+    }
+
+    public function test_declined_request_disappears_from_tracking(): void
+    {
+        $this->post('/shipping', $this->request());
+        $s = Shipment::firstOrFail();
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+        $this->actingAs($admin)->post("/admin/shipments/{$s->tracking_number}/decline")->assertRedirect();
+        $this->get('/track/'.$s->tracking_number)->assertNotFound();
+    }
+}

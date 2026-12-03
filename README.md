@@ -17,7 +17,11 @@ Done:
 - Settings: branding (name, legal name, logo, colours, contact details, tracking prefix), services, ACH/wire payment details (stored encrypted).
 - Tracking numbers: 2-letter prefix + 16 characters; about half carry two letters, one right after the prefix and one near the middle.
 
-Next: public pages (home, shipping, tracking, products and services).
+- Public site: Homepage, Shipping (delivery options and online booking), Tracking, Products & Services.
+- Online bookings arrive in admin as website requests with a tracking number; they start moving once admin confirms them.
+- Tracking pages show progress, history, hold notices and unpaid invoices with payment details; full names and addresses are never shown publicly.
+
+Photos: the images in `public/img/site/` are placeholders. Replace them with files of the same names (hero, express, air, ocean, local, hub, sellers; `.webp`).
 
 ## Setup
 

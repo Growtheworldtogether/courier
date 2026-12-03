@@ -19,7 +19,7 @@ class Mover
 {
     public static function catchUp(Shipment $s): int
     {
-        if (! $s->auto_advance || $s->isHeld() || $s->delivered_at) {
+        if (! $s->auto_advance || $s->isHeld() || $s->delivered_at || in_array($s->status, ['requested', 'cancelled'], true)) {
             return 0;
         }
 
@@ -45,7 +45,7 @@ class Mover
     /** Admin "move to next stop": reached now, whatever its planned time. */
     public static function advance(Shipment $s): ?ShipmentStop
     {
-        if ($s->isHeld() || $s->delivered_at) {
+        if ($s->isHeld() || $s->delivered_at || in_array($s->status, ['requested', 'cancelled'], true)) {
             return null;
         }
         static::catchUp($s);
@@ -64,7 +64,7 @@ class Mover
 
     public static function hold(Shipment $s, string $reason, ?string $instructions, ?string $location = null): void
     {
-        if ($s->delivered_at) {
+        if ($s->delivered_at || in_array($s->status, ['requested', 'cancelled'], true)) {
             return;
         }
         static::catchUp($s);

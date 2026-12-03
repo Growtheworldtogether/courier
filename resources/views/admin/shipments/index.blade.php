@@ -4,7 +4,7 @@
 <div class="top">
     <div>
         <h1>Shipments</h1>
-        <p class="muted">{{ $shipments->total() }} {{ Str::plural('shipment', $shipments->total()) }}{{ $q !== '' || $status ? ' found' : '' }}</p>
+        <p class="muted">{{ $shipments->total() }} {{ Str::plural('shipment', $shipments->total()) }}{{ $q !== '' || $status ? ' found' : '' }}@if ($requests && $status !== 'requested') · <a href="?status=requested" style="color: #1d4ed8; font-weight: 600">{{ $requests }} new website {{ Str::plural('request', $requests) }}</a>@endif</p>
     </div>
     <a class="btn btn-primary" href="{{ route('admin.shipments.create') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New shipment</a>
 </div>
@@ -50,7 +50,7 @@
                         <a class="row-link mono" href="{{ route('admin.shipments.show', $s) }}">{{ $s->prettyNumber() }}</a>
                         <div class="small muted">{{ $s->receiver_name }}</div>
                     </td>
-                    <td><span class="chip chip-{{ $s->status }}">{{ $s->statusName() }}</span></td>
+                    <td><span class="chip chip-{{ $s->status }}">{{ $s->statusName() }}</span>@if ($s->source === 'website')<div class="small muted" style="margin-top: 3px">From website</div>@endif</td>
                     <td class="hide-sm small">{{ $s->sender_city }}, {{ $s->sender_country }} <span class="muted">→</span> {{ $s->receiver_city }}, {{ $s->receiver_country }}</td>
                     <td class="hide-sm small">{{ $s->serviceName() }}</td>
                     <td class="hide-sm small muted">{{ $s->created_at->format('M j, g:i a') }}</td>

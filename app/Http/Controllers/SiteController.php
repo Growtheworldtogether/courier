@@ -1,0 +1,163 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\PaymentMethod;
+use App\Models\Service;
+use App\Models\Shipment;
+use App\Support\Countries;
+use App\Support\Mover;
+use App\Support\RoutePlanner;
+use App\Support\TrackingNumber;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+class SiteController extends Controller
+{
+    public function home()
+    {
+        return view('site.home', ['services' => Service::active()->get()]);
+    }
+
+    public function services()
+    {
+        return view('site.services', ['services' => Service::active()->get()]);
+    }
+
+    public function track(Request $request)
+    {
+        $input = (string) $request->query('number', '');
+        if ($input === '') {
+            return view('site.track');
+        }
+
+        $number = TrackingNumber::normalise($input);
+        if (! $number) {
+            return view('site.track', ['input' => $input, 'problem' => 'That doesn\'t look like a tracking number. It is two letters followed by 16 numbers or letters.']);
+        }
+
+        return redirect()->route('track.show', $number);
+    }
+
+    public function trackShow(string $number)
+    {
+        $normal = TrackingNumber::normalise($number);
+        if ($normal && $normal !== $number) {
+            return redirect()->route('track.show', $normal);
+        }
+
+        $shipment = $normal ? Shipment::query()->where('tracking_number', $normal)->first() : null;
+        if (! $shipment || $shipment->status === 'cancelled') {
+            return response()->view('site.track', [
+                'input' => $number,
+                'problem' => 'We couldn\'t find a shipment with that number. Check it against your receipt or label and try again.',
+            ], 404);
+        }
+
+        Mover::catchUp($shipment);
+        $shipment->load(['serviceRow', 'events', 'stops', 'charges']);
+
+        $unpaid = $shipment->isHeld() ? $shipment->charges->where('status', 'unpaid') : collect();
+
+        return view('site.track-show', [
+            's' => $shipment,
+            'unpaid' => $unpaid,
+            'methods' => $unpaid->isNotEmpty() ? PaymentMethod::query()->where('enabled', true)->orderBy('sort')->get() : collect(),
+            'step' => static::progressStep($shipment),
+            'eta' => $shipment->delivered_at ? null : $shipment->stops->last()?->planned_at,
+        ]);
+    }
+
+    public function shipping()
+    {
+        return view('site.shipping', [
+            'services' => Service::active()->get(),
+            'countries' => Countries::all(),
+        ]);
+    }
+
+    public function storeShipment(Request $request)
+    {
+        // Bots fill hidden fields and submit instantly.
+        if ($request->filled('website') || (int) $request->input('t', 0) > time() - 3) {
+            throw ValidationException::withMessages(['sender_name' => 'Please try again.']);
+        }
+
+        $text = fn (int $max, bool $required = false) => [$required ? 'required' : 'nullable', 'string', 'max:'.$max];
+        $country = ['required', 'string', 'size:2', Rule::in(array_keys(Countries::all()))];
+
+        $data = $request->validate([
+            'service' => ['required', Rule::exists('services', 'code')->where('active', true)],
+            'sender_name' => $text(120, true), 'sender_company' => $text(120), 'sender_phone' => $text(40, true),
+            'sender_email' => ['nullable', 'email', 'max:120'],
+            'sender_address' => $text(200, true), 'sender_city' => $text(80, true), 'sender_state' => $text(40),
+            'sender_postcode' => $text(20), 'sender_country' => $country,
+            'receiver_name' => $text(120, true), 'receiver_company' => $text(120), 'receiver_phone' => $text(40, true),
+            'receiver_address' => $text(200, true), 'receiver_city' => $text(80, true), 'receiver_state' => $text(40),
+            'receiver_postcode' => $text(20), 'receiver_country' => $country,
+            'pieces' => ['required', 'integer', 'min:1', 'max:99'],
+            'weight_lb' => ['required', 'numeric', 'min:0.1', 'max:50000'],
+            'length_in' => ['nullable', 'numeric', 'min:0', 'max:1000'],
+            'width_in' => ['nullable', 'numeric', 'min:0', 'max:1000'],
+            'height_in' => ['nullable', 'numeric', 'min:0', 'max:1000'],
+            'contents' => $text(200, true),
+            'declared_value' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
+            'handover' => ['required', Rule::in(['dropoff', 'pickup'])],
+            'notes' => $text(500),
+        ], [], ['sender_phone' => 'sender phone', 'receiver_phone' => 'receiver phone']);
+
+        $service = Service::query()->where('code', $data['service'])->first();
+        $international = $data['sender_country'] !== $data['receiver_country'];
+        if ($international !== ($service->region === 'international')) {
+            throw ValidationException::withMessages(['service' => $international
+                ? 'Choose an international service for a shipment between countries.'
+                : 'Choose a domestic service for a shipment within the US.']);
+        }
+        if ($data['sender_country'] !== 'US' && $data['receiver_country'] !== 'US') {
+            throw ValidationException::withMessages(['receiver_country' => 'Shipments must start or end in the United States.']);
+        }
+        if ($service->min_weight_lb && $data['weight_lb'] < $service->min_weight_lb) {
+            throw ValidationException::withMessages(['weight_lb' => "{$service->name} is for shipments of {$service->min_weight_lb} lbs or more."]);
+        }
+
+        $notes = trim(implode("\n", array_filter([
+            $data['handover'] === 'pickup' ? 'Customer wants a pickup.' : 'Customer will drop off at the hub.',
+            ! empty($data['sender_email']) ? 'Sender email: '.$data['sender_email'] : null,
+            $data['notes'] ?? null,
+        ])));
+        unset($data['handover'], $data['notes'], $data['sender_email']);
+
+        $shipment = Shipment::create([
+            ...$data,
+            'status' => 'requested',
+            'auto_advance' => true,
+            'ship_date' => now()->toDateString(),
+            'customer_notes' => $notes,
+            'source' => 'website',
+        ]);
+
+        $shipment->events()->create([
+            'occurred_at' => now(),
+            'location' => RoutePlanner::HUB,
+            'status' => 'requested',
+            'description' => 'Shipment request received; waiting for '.($request->input('handover') === 'pickup' ? 'pickup to be arranged' : 'drop-off at our hub'),
+            'source' => 'website',
+        ]);
+
+        return redirect()->route('track.show', $shipment->tracking_number)->with('created', true);
+    }
+
+    /** 0 label created · 1 picked up · 2 in transit · 3 out for delivery · 4 delivered */
+    public static function progressStep(Shipment $s): int
+    {
+        $map = ['requested' => 0, 'booked' => 0, 'picked_up' => 1, 'in_transit' => 2, 'customs' => 2, 'exception' => 2, 'out_for_delivery' => 3, 'delivered' => 4];
+        if ($s->status === 'on_hold') {
+            $last = $s->events->firstWhere(fn ($e) => $e->status !== 'on_hold');
+
+            return max(1, min(3, $map[$last->status ?? 'in_transit'] ?? 2));
+        }
+
+        return $map[$s->status] ?? 2;
+    }
+}

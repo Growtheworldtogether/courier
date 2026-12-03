@@ -41,7 +41,9 @@ class ShipmentController extends Controller
 
         $shipments->getCollection()->each(fn (Shipment $s) => Mover::catchUp($s));
 
-        return view('admin.shipments.index', compact('shipments', 'q', 'status'));
+        $requests = Shipment::query()->where('status', 'requested')->count();
+
+        return view('admin.shipments.index', compact('shipments', 'q', 'status', 'requests'));
     }
 
     public function create()

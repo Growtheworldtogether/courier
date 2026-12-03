@@ -23,6 +23,7 @@ class Setting extends Model
         'brand_address' => 'Atlanta, GA',
         'brand_phone' => null,
         'brand_email' => null,
+        'brand_hours' => 'Mon-Fri 8:00 am - 6:00 pm · Sat 9:00 am - 1:00 pm',
         'tracking_prefix' => 'GW',
     ];
 
