@@ -223,6 +223,12 @@ class PublicSiteTest extends TestCase
         $this->assertCount(0, Shipment::where('source', 'demo')->get());
     }
 
+    public function test_shipment_details_service_starts_with_the_courier_name(): void
+    {
+        $s = $this->shipment();
+        $this->get('/track/'.$s->tracking_number)->assertOk()->assertSee('Your Courier Worldwide Express');
+    }
+
     public function test_unknown_pages_show_the_styled_not_found_page(): void
     {
         $this->get('/no-such-page')->assertNotFound()->assertSee("We Can't Find That Page", false)->assertSee('Back on Track');

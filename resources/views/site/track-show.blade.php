@@ -105,7 +105,7 @@
                 <h3>Shipment Details</h3>
                 <dl>
                     <div><dt>Ship To</dt><dd>{{ mb_strtoupper($s->receiver_city) }}@if ($s->receiver_state), {{ mb_strtoupper($s->receiver_state) }}@endif {{ $s->receiver_country }}</dd></div>
-                    <div><dt>Service</dt><dd>{{ $s->serviceName() }}</dd></div>
+                    <div><dt>Service</dt><dd>{{ $brand['brand_name'] }} {{ $s->serviceName() }}</dd></div>
                     <div><dt>Shipment Category</dt><dd>{{ str_contains((string) $s->service, 'freight') ? 'Freight' : 'Package' }}</dd></div>
                     <div><dt>Shipped / Billed On</dt><dd>{{ $s->ship_date->format('m/d/Y') }}</dd></div>
                 </dl>
