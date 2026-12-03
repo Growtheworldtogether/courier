@@ -19,12 +19,40 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+@php $alert = trim((string) ($brand['brand_alert'] ?? '')); @endphp
 <div class="util">
     <div class="wrap">
+        <div class="util-item">
+            <button type="button" class="util-btn util-loc" data-menu="loc-menu" aria-expanded="false" aria-controls="loc-menu">
+                @include('site._icon', ['name' => 'pin'])<span class="u">Find Closest {{ $brand['brand_name'] }} Location</span><i class="chev" aria-hidden="true"></i>
+            </button>
+            <div class="util-menu" id="loc-menu" hidden>
+                <h3>Drop-off locations</h3>
+                @forelse ($dropoffs as $d)<p>{{ $d }}</p>@empty<p>{{ $brand['brand_address'] ?: 'Atlanta, GA' }}</p>@endforelse
+                @if ($brand['brand_hours'])<p class="muted">{{ $brand['brand_hours'] }}</p>@endif
+                <p><a class="link link-chev" href="{{ $mapUrl }}" target="_blank" rel="noopener">View on a Map</a></p>
+            </div>
+        </div>
         <div class="util-right">
-            @if ($brand['brand_hours'])<span>{{ $brand['brand_hours'] }}</span>@endif
-            @if ($phoneHref)<a href="{{ $phoneHref }}">{{ $brand['brand_phone'] }}</a>@endif
-            <a href="{{ route('support') }}">Support</a>
+            <div class="util-item">
+                <button type="button" class="util-btn" data-menu="alert-menu" aria-expanded="false" aria-controls="alert-menu">
+                    <span class="util-ico">@include('site._icon', ['name' => 'alert'])@if ($alert)<b class="badge" aria-label="1 alert">1</b>@endif</span><span class="u">Service Alerts</span>
+                </button>
+                <div class="util-menu util-menu-r" id="alert-menu" hidden>
+                    <h3>Service Alerts</h3>
+                    <p>{{ $alert ?: 'There are no service alerts right now.' }}</p>
+                </div>
+            </div>
+            <div class="util-item">
+                <button type="button" class="util-btn" data-menu="lang-menu" aria-expanded="false" aria-controls="lang-menu">
+                    <span class="u">United States - English</span><i class="chev" aria-hidden="true"></i>
+                </button>
+                <div class="util-menu util-menu-r" id="lang-menu" hidden>
+                    <h3>Country and language</h3>
+                    <p><b>United States - English</b></p>
+                </div>
+            </div>
+            <a class="u" href="{{ route('support') }}">Support</a>
         </div>
     </div>
 </div>
@@ -159,6 +187,29 @@
     function toggle() { this.parentElement.classList.toggle('open'); }
     apply();
     mq.addEventListener('change', apply);
+})();
+</script>
+<script>
+(function () {
+    var btns = document.querySelectorAll('.util [data-menu]');
+    function closeAll(except) {
+        btns.forEach(function (b) {
+            if (b === except) return;
+            b.setAttribute('aria-expanded', 'false');
+            document.getElementById(b.dataset.menu).hidden = true;
+        });
+    }
+    btns.forEach(function (b) {
+        b.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var m = document.getElementById(b.dataset.menu), open = m.hidden;
+            closeAll(b);
+            m.hidden = !open;
+            b.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+    });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.util-menu')) closeAll(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
 })();
 </script>
 @stack('scripts')

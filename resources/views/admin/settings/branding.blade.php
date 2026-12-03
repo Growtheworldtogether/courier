@@ -39,6 +39,11 @@
                     <input class="input" id="brand_hours" name="brand_hours" maxlength="160" value="{{ old('brand_hours', $b['brand_hours']) }}">
                     <div class="hint">Shown on the website, e.g. "Mon-Fri 8:00 am - 6:00 pm · Sat 9:00 am - 1:00 pm".</div>
                 <div class="field">
+                    <label for="brand_alert">Service alert</label>
+                    <input class="input" id="brand_alert" name="brand_alert" maxlength="300" value="{{ old('brand_alert', $b['brand_alert']) }}" placeholder="e.g. Winter weather may delay deliveries in the Northeast.">
+                    <div class="hint">Shown under "Service Alerts" in the top bar, with a red 1 on the icon. Leave empty when there is nothing to report.</div>
+                </div>
+                <div class="field">
                     <label for="brand_dropoffs">Drop-off locations</label>
                     <textarea class="input" id="brand_dropoffs" name="brand_dropoffs" rows="4" maxlength="1500" placeholder="One per line, e.g. 1234 Main St, Atlanta, GA">{{ old('brand_dropoffs', $b['brand_dropoffs']) }}</textarea>
                     <p class="hint">Shown to customers on the Shipping page and the homepage. Your headquarters address above is separate.</p>

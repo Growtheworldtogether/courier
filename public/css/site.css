@@ -805,3 +805,22 @@ a.sup-tile .link { margin-top: auto; padding-top: 16px; }
     .sup-h { font-size: 26px; line-height: 34px; margin-top: 48px; }
     .legal-intro { font-size: 17px; line-height: 26px; }
 }
+
+/* Top utility bar, as on the UPS site */
+.util { font-size: 14px; }
+.util .wrap { min-height: 56px; }
+.util-item { position: relative; }
+.util-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.util-loc { font-size: 16px; gap: 12px; }
+.util-loc svg { width: 24px; height: 24px; }
+.util .u { text-decoration: underline; text-underline-offset: 2px; }
+.util .chev { width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-2px); margin-left: 2px; }
+.util-right { display: flex; align-items: center; gap: 32px; margin-left: auto; }
+.util-ico { position: relative; display: inline-grid; }
+.util-ico svg { width: 22px; height: 22px; }
+.util-ico .badge { position: absolute; left: 10px; top: -8px; width: 15px; height: 15px; border-radius: 50%; background: #f00; color: #fff; font-size: 10px; font-weight: 500; line-height: 15px; text-align: center; }
+.util-menu { position: absolute; top: calc(100% + 10px); left: 0; z-index: 60; width: 320px; background: #fff; box-shadow: 0 6px 22px rgba(0,0,0,.18); border-radius: 4px; padding: 18px 20px; font-size: 14.5px; line-height: 22px; color: var(--ink); text-align: left; }
+.util-menu-r { left: auto; right: 0; }
+.util-menu[hidden] { display: none; }
+.util-menu h3 { font-size: 16px; font-weight: 500; margin: 0 0 8px; }
+.util-menu p { margin: 0 0 6px; }
