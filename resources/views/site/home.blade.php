@@ -26,8 +26,7 @@
     <img class="hero-img" src="{{ asset('img/site/hero.webp') }}" alt="" fetchpriority="high">
     <div class="wrap">
         <h1 class="hero-h">@include('site._art', ['name' => 'hero', 'fallback' => 'box', 'class' => 'hero-art'])<span>Ship Across the US and Around the World</span></h1>
-        <p>Express parcels, air cargo, ocean freight and same-day local delivery, all from our hub in Atlanta.</p>
-        <a class="btn btn-accent" href="{{ route('shipping') }}#create">Ship Now</a>
+        <p>Express parcels, air cargo, ocean freight and same-day local delivery, all from our hub in Atlanta. Track a package below, or ship one in minutes.</p>
     </div>
     <svg class="hero-curve" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 140V95C420 40 980 10 1440 70v70Z" fill="#fff"/></svg>
 </section>

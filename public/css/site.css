@@ -162,7 +162,7 @@ select.input { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg
 .faq details p { padding: 0 18px 24px; max-width: 860px; }
 
 /* Footer */
-.footer { background: #0e1726; color: rgba(255,255,255,.88); padding: 64px 0 30px; }
+.footer { background: color-mix(in srgb, var(--brand) 85%, #000); color: rgba(255,255,255,.82); padding: 64px 0 30px; }
 .footer-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
 .footer h4 { color: #fff; font-size: 21px; font-weight: 500; margin-bottom: 38px; }
 .footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; font-size: 15px; }
@@ -359,9 +359,11 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
     .nav { display: none; }
     .header .btn { display: none; }
     .burger { display: block; }
-    .header.open .nav { display: flex; flex-direction: column; gap: 0; position: absolute; top: 100%; left: 0; right: 0; background: #fff; padding: 4px var(--pad) 18px 40%; box-shadow: 0 10px 20px rgba(0,0,0,.08); }
-    .header.open .nav a { padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 17px; }
-    .header.open .nav a.on { border-bottom-color: var(--line); }
+    .header.open .nav { display: flex; flex-direction: column; gap: 0; position: absolute; top: 100%; left: 0; right: 0; background: #fff; padding: 0; box-shadow: 0 12px 24px rgba(0,0,0,.1); border-top: 1px solid var(--line); }
+    .header.open .nav a { display: flex; align-items: center; justify-content: space-between; padding: 16px var(--pad); border-bottom: 1px solid var(--line); font-size: 17px; font-weight: 500; }
+    .header.open .nav a::after { content: ""; width: 8px; height: 8px; border: solid var(--muted); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+    .header.open .nav a.on { border-bottom: 1px solid var(--line); color: var(--brand); }
+    .header.open .nav a.on::after { border-color: var(--accent); }
 
     /* Hero: centred copy, full-width button */
     .hero { padding: 30px 0 180px; text-align: center; }
