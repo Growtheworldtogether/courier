@@ -30,7 +30,8 @@
             </div>
 
             <div class="ship-main">
-                <section class="sc" id="s-details">
+                <div data-step="1" id="s-details">
+                <section class="sc">
                     <h2>Ship From</h2>
                     @include('site._party', ['p' => 'sender'])
                 </section>
@@ -69,7 +70,11 @@
                     <p class="sc-note" style="margin: -6px 0 0">Customs needs this for international shipments. Some items cannot be shipped, such as loose batteries, aerosols and anything flammable.</p>
                 </section>
 
-                <section class="sc" id="s-service">
+                <p class="step-nav"><button type="button" class="btn btn-accent" data-next>Select a Service</button></p>
+                </div>
+
+                <div data-step="2" id="s-service">
+                <section class="sc">
                     <h2>Delivery Option</h2>
                     <p class="sc-note" id="svc-note">Choose how fast it should arrive. Options match the countries you picked above.</p>
                     <div class="service-pick" id="service-pick">
@@ -84,7 +89,11 @@
                     @error('service')<div class="err">{{ $message }}</div>@enderror
                 </section>
 
-                <section class="sc" id="s-extra">
+                <p class="step-nav"><button type="button" class="btn btn-accent" data-next>Additional Details</button><button type="button" class="btn btn-outline no-chev" data-back>Back</button></p>
+                </div>
+
+                <div data-step="3" id="s-extra">
+                <section class="sc">
                     <h2>Additional Details</h2>
                     <div class="service-pick" style="margin-bottom: 20px">
                         <label><input type="radio" name="handover" value="dropoff" @checked(old('handover', 'dropoff') === 'dropoff')><span><strong>I will drop it off</strong><small>{{ $dropoffs ? 'At one of our drop-off locations' : 'We confirm your nearest drop-off location after you book' }}</small></span><span></span></label>
@@ -96,9 +105,16 @@
                     </div>
                 </section>
 
-                <div class="ship-submit" id="s-submit">
-                    <button class="btn btn-accent" type="submit">Create Shipment</button>
-                    <p class="hint">You get your tracking number straight away. You pay when we receive the package.</p>
+                <p class="step-nav"><button type="button" class="btn btn-accent" data-next>Review Shipment</button><button type="button" class="btn btn-outline no-chev" data-back>Back</button></p>
+                </div>
+
+                <div data-step="4" id="s-submit">
+                <section class="sc">
+                    <h2>Review and Confirm</h2>
+                    <dl class="review" id="review"></dl>
+                    <p class="sc-note" style="margin: 18px 0 0">You get your tracking number as soon as you create the shipment. We confirm the price when we receive the package, and you pay then.</p>
+                </section>
+                <p class="step-nav"><button class="btn btn-accent no-chev" type="submit">Create Shipment</button><button type="button" class="btn btn-outline no-chev" data-back>Back</button></p>
                 </div>
             </div>
 
@@ -155,16 +171,74 @@
     document.getElementById('create').addEventListener('change', summary);
     sync();
 
-    // step list follows the section in view
-    var steps = document.querySelectorAll(".ship-steps li");
-    var map = [['s-details'], ['s-service'], ['s-extra'], ['s-submit']];
-    function spy() {
-        var y = window.scrollY + window.innerHeight * 0.35, cur = 0;
-        map.forEach(function (m, i) { var el = $(m[0]); if (el && el.getBoundingClientRect().top + window.scrollY <= y) cur = i; });
-        steps.forEach(function (li, i) { li.classList.toggle('on', i === cur); li.classList.toggle('done', i < cur); });
-        $('sn').textContent = cur + 1; $('sname').textContent = steps[cur].textContent.trim();
+    // multi-step flow
+    var form = $('create'), stepEls = form.querySelectorAll('[data-step]'), dots = document.querySelectorAll('.ship-steps li');
+    var names = ['Shipping Details', 'Service Selection', 'Additional Details', 'Confirmation'];
+    var cur = 1, top = document.querySelector('.ship-top');
+
+    function go(n, scroll) {
+        cur = n;
+        stepEls.forEach(function (el) { el.hidden = Number(el.dataset.step) !== n; });
+        dots.forEach(function (li, i) { li.classList.toggle('on', i + 1 === n); li.classList.toggle('done', i + 1 < n); });
+        $('sn').textContent = n; $('sname').textContent = names[n - 1];
+        if (n === 4) review();
+        if (scroll !== false) top.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-    window.addEventListener('scroll', spy, { passive: true }); spy();
+    function valid(n) {
+        var el = form.querySelector('[data-step="' + n + '"]'), bad = null;
+        el.querySelectorAll('.fl-input[required]').forEach(function (i) {
+            var empty = !i.value.trim();
+            i.classList.toggle('is-bad', empty);
+            var old = i.parentNode.querySelector('.err.js'); if (old) old.remove();
+            if (empty) {
+                var d = document.createElement('div'); d.className = 'err js'; d.textContent = 'This field is required.'; i.parentNode.appendChild(d);
+                bad = bad || i;
+            }
+        });
+        if (n === 2 && !form.querySelector('#service-pick input:checked')) {
+            var note = $('svc-note'); note.textContent = 'Please choose a delivery option to continue.'; note.style.color = '#b42318';
+            bad = bad || note;
+        }
+        if (bad) { bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (bad.focus && bad.tagName !== 'P') bad.focus({ preventScroll: true }); }
+        return !bad;
+    }
+    function review() {
+        var chosen = form.querySelector('#service-pick input:checked'), lab = chosen && chosen.closest('label');
+        var v = function (id) { return ($(id) && $(id).value || '').trim(); };
+        var party = function (p) {
+            return [v(p + '_name') + (v(p + '_company') ? ' (' + v(p + '_company') + ')' : ''), v(p + '_address'),
+                [v(p + '_city'), v(p + '_state'), v(p + '_postcode')].filter(Boolean).join(', '), cname($(p + '_country')), v(p + '_phone')].filter(Boolean);
+        };
+        var rows = [
+            ['Ship From', party('sender')], ['Ship To', party('receiver')],
+            ['Package', [v('weight_lb') + ' lbs' + (Number(v('pieces')) > 1 ? ', ' + v('pieces') + ' packages' : ''),
+                [v('length_in'), v('width_in'), v('height_in')].filter(Boolean).length === 3 ? v('length_in') + ' x ' + v('width_in') + ' x ' + v('height_in') + ' in' : '', 'Contents: ' + v('contents')].filter(Boolean)],
+            ['Delivery', lab ? [lab.dataset.name + ' (' + lab.dataset.transit + ')'] : []],
+            ['Handover', [form.querySelector('[name=handover]:checked').closest('label').querySelector('strong').textContent]]
+        ];
+        var dl = $('review'); dl.innerHTML = '';
+        rows.forEach(function (r) {
+            var wrap = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+            dt.textContent = r[0]; r[1].forEach(function (line) { var s = document.createElement('span'); s.textContent = line; dd.appendChild(s); });
+            wrap.appendChild(dt); wrap.appendChild(dd); dl.appendChild(wrap);
+        });
+    }
+    form.addEventListener('click', function (e) {
+        var next = e.target.closest('[data-next]'), back = e.target.closest('[data-back]');
+        if (next && valid(cur)) go(cur + 1);
+        if (back) go(cur - 1);
+    });
+    dots.forEach(function (li, i) {
+        li.addEventListener('click', function (e) { e.preventDefault(); if (i + 1 < cur) go(i + 1); });
+    });
+    form.addEventListener('keydown', function (e) {   // Enter moves on instead of submitting early
+        if (e.key === 'Enter' && cur < 4 && e.target.tagName !== 'TEXTAREA') { e.preventDefault(); if (valid(cur)) go(cur + 1); }
+    });
+    form.addEventListener('submit', function (e) { if (cur < 4) { e.preventDefault(); if (valid(cur)) go(cur + 1); } });
+    form.addEventListener('input', function (e) { if (e.target.classList) { e.target.classList.remove('is-bad'); var x = e.target.parentNode.querySelector('.err.js'); if (x) x.remove(); } });
+    // after a server-side error, open the step that holds the first problem
+    var firstBad = form.querySelector('.is-bad, .err');
+    go(firstBad ? Number(firstBad.closest('[data-step]').dataset.step) : 1, false);
 })();
 </script>
 @endpush

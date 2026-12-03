@@ -653,3 +653,20 @@ textarea.fl-input { height: auto; padding-top: 24px; resize: vertical; min-heigh
     .svc-tool .art, .svc-tool .ico { width: 72px; height: 72px; }
     .svc-block { padding-top: 44px; }
 }
+
+.step-nav { display: flex; gap: 14px; flex-direction: row-reverse; justify-content: flex-end; margin: 4px 0 30px; flex-wrap: wrap; }
+.step-nav .btn { min-width: 200px; height: 52px; font-size: 17px; }
+.review { margin: 0; }
+.review > div { display: grid; grid-template-columns: 110px 1fr; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.review > div:first-child { border-top: 0; padding-top: 0; }
+.review dt { font-weight: 700; color: var(--ink); }
+.review dd { margin: 0; color: var(--ink); }
+.review dd span { display: block; }
+[data-step][hidden] { display: none; }
+.ship-steps li { cursor: default; }
+.ship-steps li.done { cursor: pointer; }
+@media (max-width: 760px) {
+    .step-nav { flex-direction: column; }
+    .step-nav .btn { width: 100%; }
+    .review > div { grid-template-columns: 1fr; gap: 4px; }
+}
