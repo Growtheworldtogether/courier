@@ -27,8 +27,8 @@
                 @include('site._icon', ['name' => 'pin'])<span class="u">Find Closest {{ $brand['brand_name'] }} Location</span><i class="chev" aria-hidden="true"></i>
             </button>
             <div class="util-menu" id="loc-menu" hidden>
-                <h3>Drop-off locations</h3>
-                @forelse ($dropoffs as $d)<p>{{ $d }}</p>@empty<p>{{ $brand['brand_address'] ?: 'Atlanta, GA' }}</p>@endforelse
+                <h3>Drop-off locations in Georgia</h3>
+                @forelse ($dropoffs as $d)<p>{{ $d }}</p>@empty<p>Drop-off is in Georgia only. We confirm your nearest location when you book.</p>@endforelse
                 @if ($brand['brand_hours'])<p class="muted">{{ $brand['brand_hours'] }}</p>@endif
                 <p><a class="link link-chev" href="{{ $mapUrl }}" target="_blank" rel="noopener">View on a Map</a></p>
             </div>

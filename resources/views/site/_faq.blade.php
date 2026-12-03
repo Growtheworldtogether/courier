@@ -1,7 +1,7 @@
 @php
     $drop = $dropoffs
-        ? 'Bring it to one of our drop-off locations: '.implode('; ', $dropoffs).'. Or choose "Pick it up from me" when you book and we call to arrange a time.'
-        : 'Choose "Pick it up from me" when you book and we call to arrange a time, or ask us for the nearest drop-off location.';
+        ? 'Bring it to one of our drop-off locations in Georgia: '.implode('; ', $dropoffs).'. Or choose "Pick it up from me" when you book and we call to arrange a time.'
+        : 'Choose "Pick it up from me" when you book and we call to arrange a time, or ask us for the nearest drop-off location (drop-off is in Georgia only).';
     $contact = 'Our headquarters is at '.($brand['brand_address'] ?: 'Atlanta, GA').($brand['brand_hours'] ? ' ('.$brand['brand_hours'].')' : '')
         .($brand['brand_phone'] ? '. Call '.$brand['brand_phone'] : '').($brand['brand_email'] ? ($brand['brand_phone'] ? ', or email ' : '. Email ').$brand['brand_email'] : '').'.';
     $faqs = [

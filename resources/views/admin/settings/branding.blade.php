@@ -46,7 +46,7 @@
                 <div class="field">
                     <label for="brand_dropoffs">Drop-off locations</label>
                     <textarea class="input" id="brand_dropoffs" name="brand_dropoffs" rows="4" maxlength="1500" placeholder="One per line, e.g. 1234 Main St, Atlanta, GA">{{ old('brand_dropoffs', $b['brand_dropoffs']) }}</textarea>
-                    <p class="hint">Shown to customers on the Shipping page and the homepage. Your headquarters address above is separate.</p>
+                    <p class="hint">Georgia only: every line must end in GA. Shown to customers on the Shipping page, the homepage and the top bar. Your headquarters address above is separate.</p>
                 </div>
                 </div>
                 <div class="field">
