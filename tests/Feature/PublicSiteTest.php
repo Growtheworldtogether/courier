@@ -204,8 +204,8 @@ class PublicSiteTest extends TestCase
         $this->assertStringNotContainsString('help@yourcourier.example', $m[0]);
         $this->assertStringNotContainsString('Add your links in Branding settings', $html);
         $this->assertStringNotContainsString('Pay at Drop-Off', $html);
-        $this->assertStringContainsString('Simple Bank Transfer Payment', $html);
-        $this->assertStringContainsString('What time zone do the tracking times use?', $html);
+        $this->assertStringContainsString('Door-to-Door Pickup', $html);
+        $this->assertStringContainsString('Can I track several packages at once?', $html);
     }
 
     public function test_unknown_pages_show_the_styled_not_found_page(): void

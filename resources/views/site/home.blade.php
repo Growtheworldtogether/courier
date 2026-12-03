@@ -115,7 +115,7 @@
             <div class="feat">@include('site._art', ['name' => 'drivers', 'fallback' => 'truck', 'class' => 'feat-art'])<div><h3>Our Own Drivers</h3><p>Local pickups and deliveries are made by our employees, not contractors.</p></div></div>
             <div class="feat">@include('site._art', ['name' => 'customs', 'fallback' => 'shield', 'class' => 'feat-art'])<div><h3>Customs Paperwork Handled</h3><p>We prepare export and import documents with you for every international shipment.</p></div></div>
             <div class="feat">@include('site._art', ['name' => 'track-steps', 'fallback' => 'search', 'class' => 'feat-art'])<div><h3>Tracking at Every Step</h3><p>Every scan, from pickup to customs to the door, shows on your tracking page.</p></div></div>
-            <div class="feat">@include('site._art', ['name' => 'pay', 'fallback' => 'card', 'class' => 'feat-art'])<div><h3>Simple Bank Transfer Payment</h3><p>Book online, pay by bank transfer with your invoice reference, and we confirm your shipment once we see it.</p></div></div>
+            <div class="feat">@include('site._art', ['name' => 'pay', 'fallback' => 'card', 'class' => 'feat-art'])<div><h3>Door-to-Door Pickup</h3><p>No need to drive to a drop-off. Choose pickup when you book and we collect the package from your address.</p></div></div>
         </div>
         <div style="text-align: center; margin-top: 50px"><a class="btn btn-accent" href="{{ route('shipping') }}#create">Ship Now</a></div>
     </div>
