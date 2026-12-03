@@ -670,3 +670,17 @@ textarea.fl-input { height: auto; padding-top: 24px; resize: vertical; min-heigh
     .step-nav .btn { width: 100%; }
     .review > div { grid-template-columns: 1fr; gap: 4px; }
 }
+
+.service-pick .price { display: block; font-size: 17px; font-weight: 700; color: var(--ink); text-align: right; }
+.service-pick .price:empty { display: none; }
+.due { display: flex; justify-content: space-between; align-items: baseline; border: 1px solid var(--line); border-left: 4px solid var(--teal); padding: 16px 18px; background: #fafafa; }
+.due b { font-size: 28px; font-weight: 700; color: var(--ink); }
+.pay-box { border: 1px solid var(--line); padding: 16px 18px; margin-bottom: 12px; }
+.pay-box h3 { font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+.pay-box dl { margin: 0; display: grid; grid-template-columns: 170px 1fr; gap: 6px 14px; font-size: 15.5px; }
+.pay-box dt { color: var(--muted); }
+.pay-box dd { margin: 0; color: var(--ink); font-weight: 500; overflow-wrap: anywhere; }
+.check { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; color: var(--ink); cursor: pointer; }
+.check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--teal); flex: 0 0 auto; }
+.check.is-bad { outline: 2px solid #b42318; outline-offset: 6px; }
+@media (max-width: 760px) { .pay-box dl { grid-template-columns: 1fr; gap: 0; } .pay-box dd { margin-bottom: 8px; } }

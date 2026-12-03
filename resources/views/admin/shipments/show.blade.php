@@ -55,8 +55,12 @@
         <h2 style="color: #1d4ed8">Website request, waiting for you</h2>
         <p style="margin-top: 6px">Sent {{ $s->created_at->format('M j, Y g:i a') }}. Check the details, set the shipping charge with <a href="{{ route('admin.shipments.edit', $s) }}">Edit details</a>, then confirm to start the route.</p>
         @if ($s->customer_notes)<p style="margin-top: 8px"><strong>From the customer:</strong> {{ $s->customer_notes }}</p>@endif
+        @php $owed = $s->charges->where('status', 'unpaid')->where('type', 'shipping')->first(); @endphp
+        @if ($owed)
+            <p style="margin-top: 8px"><strong>Awaiting payment:</strong> ${{ number_format((float) $owed->amount, 2) }} ({{ $owed->number }}). The customer sees your payment details on their tracking page. Mark the invoice paid under Invoices below once the money arrives, then confirm.</p>
+        @endif
         <div class="btn-row" style="margin-top: 14px">
-            <form method="post" action="{{ route('admin.shipments.confirm', $s) }}">@csrf<button class="btn btn-ok" type="submit">Confirm and start route</button></form>
+            <form method="post" action="{{ route('admin.shipments.confirm', $s) }}" @if ($owed) data-confirm="No payment has been marked received for this shipment yet. Confirm and start the route anyway?" @endif>@csrf<button class="btn btn-ok" type="submit">Confirm and start route</button></form>
             <form method="post" action="{{ route('admin.shipments.decline', $s) }}" data-confirm="Decline this request? The customer's tracking number will stop working.">@csrf<button class="btn btn-danger" type="submit">Decline</button></form>
         </div>
     </div>

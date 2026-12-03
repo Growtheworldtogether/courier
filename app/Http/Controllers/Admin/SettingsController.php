@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\PaymentMethod;
+use App\Models\Rate;
 use App\Models\Service;
 use App\Models\Setting;
 use App\Support\TrackingNumber;
+use App\Support\Zones;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -57,6 +59,49 @@ class SettingsController extends Controller
         Setting::put($data);
 
         return back()->with('ok', 'Branding saved. New tracking numbers will start with '.$data['tracking_prefix'].'.');
+    }
+
+    public function rates()
+    {
+        return view('admin.settings.rates', [
+            'services' => Service::query()->orderBy('sort')->get(),
+            'rates' => Rate::query()->get()->keyBy(fn ($r) => $r->service_code.'|'.$r->zone),
+        ]);
+    }
+
+    public function saveRates(Request $request)
+    {
+        $request->validate([
+            'rates' => ['array'],
+            'rates.*.*.base' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
+            'rates.*.*.per_lb' => ['nullable', 'numeric', 'min:0', 'max:100000'],
+        ]);
+
+        $services = Service::query()->get()->keyBy('code');
+        foreach ((array) $request->input('rates', []) as $code => $zones) {
+            $service = $services->get($code);
+            if (! $service) {
+                continue;
+            }
+            $allowed = $service->region === 'domestic' ? ['domestic'] : array_keys(Zones::international());
+            foreach ($zones as $zone => $cell) {
+                if (! in_array($zone, $allowed, true)) {
+                    continue;
+                }
+                $base = $cell['base'] ?? null;
+                if ($base === null || $base === '') {
+                    Rate::query()->where('service_code', $code)->where('zone', $zone)->delete();
+
+                    continue;
+                }
+                Rate::query()->updateOrCreate(
+                    ['service_code' => $code, 'zone' => $zone],
+                    ['base' => $base, 'per_lb' => ($cell['per_lb'] ?? '') === '' ? 0 : $cell['per_lb']],
+                );
+            }
+        }
+
+        return back()->with('ok', 'Rates saved.');
     }
 
     public function services()

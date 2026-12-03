@@ -24,9 +24,10 @@
                     <li class="on"><a href="#s-details">Shipping Details</a></li>
                     <li><a href="#s-service">Service Selection</a></li>
                     <li><a href="#s-extra">Additional Details</a></li>
+                    <li><a href="#s-pay">Payment</a></li>
                     <li><a href="#s-submit">Confirmation</a></li>
                 </ol>
-                <div class="steps-m" aria-hidden="true"><p>Step <span id="sn">1</span> of 4</p><h2 id="sname">Shipping Details</h2></div>
+                <div class="steps-m" aria-hidden="true"><p>Step <span id="sn">1</span> of 5</p><h2 id="sname">Shipping Details</h2></div>
             </div>
 
             <div class="ship-main">
@@ -79,10 +80,10 @@
                     <p class="sc-note" id="svc-note">Choose how fast it should arrive. Options match the countries you picked above.</p>
                     <div class="service-pick" id="service-pick">
                         @foreach ($services as $svc)
-                            <label data-region="{{ $svc->region }}" data-name="{{ $svc->name }}" data-transit="{{ $svc->transit }}">
+                            <label data-region="{{ $svc->region }}" data-code="{{ $svc->code }}" data-name="{{ $svc->name }}" data-transit="{{ $svc->transit }}">
                                 <input type="radio" name="service" value="{{ $svc->code }}" @checked(old('service') === $svc->code) required>
                                 <span><strong>{{ $svc->name }}</strong>@if ($svc->delivery_note)<small>{{ $svc->delivery_note }}</small>@endif</span>
-                                <span class="t">{{ $svc->transit }}</span>
+                                <span class="t"><span class="price"></span>{{ $svc->transit }}</span>
                             </label>
                         @endforeach
                     </div>
@@ -105,10 +106,38 @@
                     </div>
                 </section>
 
+                <p class="step-nav"><button type="button" class="btn btn-accent" data-next>Payment</button><button type="button" class="btn btn-outline no-chev" data-back>Back</button></p>
+                </div>
+
+                <div data-step="4" id="s-pay">
+                <section class="sc">
+                    <h2>Payment</h2>
+                    <div id="pay-priced">
+                        <div class="due"><span>Amount due</span><b id="pay-amount">$0.00</b></div>
+                        <p class="sc-note" id="pay-line" style="margin: 10px 0 18px"></p>
+                        @forelse ($methods as $m)
+                            <div class="pay-box">
+                                <h3>Pay by {{ $m->typeName() }}</h3>
+                                <dl>
+                                    <dt>Account name</dt><dd>{{ $brand['brand_legal_name'] }}</dd>
+                                    @foreach ($m->fields() as $key => $label)
+                                        @if (! empty($m->config[$key]))<dt>{{ $label }}</dt><dd>{{ $m->config[$key] }}</dd>@endif
+                                    @endforeach
+                                </dl>
+                            </div>
+                        @empty
+                            <p class="sc-note">We send you payment instructions on your tracking page as soon as you create the shipment.</p>
+                        @endforelse
+                        <p class="sc-note" style="margin: 14px 0 18px">Your payment reference appears on the next page, after you create the shipment. Your package starts moving once your payment reaches us.</p>
+                        <label class="check"><input type="checkbox" name="accept" value="1" id="accept" @checked(old('accept'))> <span>I understand I need to pay this amount for my shipment to start moving.</span></label>
+                        @error('accept')<div class="err">{{ $message }}</div>@enderror
+                    </div>
+                    <p class="sc-note" id="pay-unpriced" hidden style="margin: 0">We confirm the price for this shipment after reviewing it. Your payment instructions appear on your tracking page once the price is set.</p>
+                </section>
                 <p class="step-nav"><button type="button" class="btn btn-accent" data-next>Review Shipment</button><button type="button" class="btn btn-outline no-chev" data-back>Back</button></p>
                 </div>
 
-                <div data-step="4" id="s-submit">
+                <div data-step="5" id="s-submit">
                 <section class="sc">
                     <h2>Review and Confirm</h2>
                     <dl class="review" id="review"></dl>
@@ -126,6 +155,7 @@
                     <div><dt>To</dt><dd id="sum-to"></dd></div>
                     <div><dt>Weight</dt><dd id="sum-weight"></dd></div>
                     <div><dt>Delivery</dt><dd id="sum-service"></dd></div>
+                    <div><dt>Price</dt><dd id="sum-price"></dd></div>
                 </dl>
             </aside>
         </form>
@@ -138,6 +168,29 @@
     var from = $('sender_country'), to = $('receiver_country');
     var options = document.querySelectorAll('#service-pick label');
     var cname = function (sel) { return sel.options[sel.selectedIndex].text; };
+    var RATES = @json($rates), ZONE = @json($zoneOf);
+    var money = function (n) { return '$' + n.toFixed(2); };
+    function zoneNow() {
+        var f = from.value, t = to.value;
+        if (f === 'US' && t === 'US') return 'domestic';
+        return ZONE[f === 'US' ? t : f] || 'world';
+    }
+    function quote(code) {
+        var r = RATES[code] && RATES[code][zoneNow()];
+        if (!r) return null;
+        var w = parseFloat($('weight_lb').value) || 0, pcs = Math.max(1, parseInt($('pieces').value, 10) || 1);
+        var l = parseFloat($('length_in').value), wd = parseFloat($('width_in').value), h = parseFloat($('height_in').value);
+        var dim = (l && wd && h) ? (l * wd * h / 139) * pcs : 0;
+        var bill = Math.max(1, Math.ceil(Math.max(w, dim)));
+        return Math.round((r[0] + r[1] * bill) * 100) / 100;
+    }
+    function prices() {
+        options.forEach(function (l) {
+            var q = quote(l.dataset.code), el = l.querySelector('.price');
+            el.textContent = q === null ? '' : money(q);
+            l.classList.toggle('has-price', q !== null);
+        });
+    }
 
     function sync() {
         var region = from.value !== to.value ? 'international' : 'domestic';
@@ -147,7 +200,7 @@
             var input = l.querySelector('input');
             if (!show && input.checked) input.checked = false;
         });
-        summary();
+        prices(); summary();
     }
     function summary() {
         var chosen = document.querySelector('#service-pick input:checked');
@@ -156,7 +209,8 @@
             'sum-from': [$('sender_city').value, cname(from)].filter(Boolean).join(', '),
             'sum-to': [$('receiver_city').value, cname(to)].filter(Boolean).join(', '),
             'sum-weight': w ? w + ' lbs' + (p > 1 ? ', ' + p + ' packages' : '') : '',
-            'sum-service': chosen ? chosen.closest('label').dataset.name + ' (' + chosen.closest('label').dataset.transit + ')' : ''
+            'sum-service': chosen ? chosen.closest('label').dataset.name + ' (' + chosen.closest('label').dataset.transit + ')' : '',
+            'sum-price': chosen && quote(chosen.closest('label').dataset.code) !== null ? money(quote(chosen.closest('label').dataset.code)) : ''
         };
         var any = !!(w || chosen || $('sender_city').value || $('receiver_city').value);
         Object.keys(lines).forEach(function (k) {
@@ -167,13 +221,13 @@
         $('sum-empty').hidden = any;
     }
     from.addEventListener('change', sync); to.addEventListener('change', sync);
-    document.getElementById('create').addEventListener('input', summary);
-    document.getElementById('create').addEventListener('change', summary);
+    document.getElementById('create').addEventListener('input', function () { prices(); summary(); });
+    document.getElementById('create').addEventListener('change', function () { prices(); summary(); });
     sync();
 
     // multi-step flow
     var form = $('create'), stepEls = form.querySelectorAll('[data-step]'), dots = document.querySelectorAll('.ship-steps li');
-    var names = ['Shipping Details', 'Service Selection', 'Additional Details', 'Confirmation'];
+    var names = ['Shipping Details', 'Service Selection', 'Additional Details', 'Payment', 'Confirmation'], LAST = 5;
     var cur = 1, top = document.querySelector('.ship-top');
 
     function go(n, scroll) {
@@ -181,11 +235,17 @@
         stepEls.forEach(function (el) { el.hidden = Number(el.dataset.step) !== n; });
         dots.forEach(function (li, i) { li.classList.toggle('on', i + 1 === n); li.classList.toggle('done', i + 1 < n); });
         $('sn').textContent = n; $('sname').textContent = names[n - 1];
-        if (n === 4) review();
+        if (n === 4) pay();
+        if (n === 5) review();
         if (scroll !== false) top.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     function valid(n) {
         var el = form.querySelector('[data-step="' + n + '"]'), bad = null;
+        if (n === 4 && !$('pay-priced').hidden && !$('accept').checked) {
+            var ac = $('accept'); ac.closest('.check').classList.add('is-bad');
+            if (!ac.closest('div').querySelector('.err.js')) { var dd = document.createElement('div'); dd.className = 'err js'; dd.textContent = 'Please tick the box to continue.'; ac.closest('div').appendChild(dd); }
+            bad = ac;
+        }
         el.querySelectorAll('.fl-input[required]').forEach(function (i) {
             var empty = !i.value.trim();
             i.classList.toggle('is-bad', empty);
@@ -202,6 +262,16 @@
         if (bad) { bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (bad.focus && bad.tagName !== 'P') bad.focus({ preventScroll: true }); }
         return !bad;
     }
+    function pay() {
+        var chosen = form.querySelector('#service-pick input:checked');
+        var q = chosen ? quote(chosen.closest('label').dataset.code) : null;
+        $('pay-priced').hidden = q === null; $('pay-unpriced').hidden = q !== null;
+        $('accept').required = q !== null;
+        if (q !== null) {
+            $('pay-amount').textContent = money(q);
+            $('pay-line').textContent = chosen.closest('label').dataset.name + ', ' + (parseFloat($('weight_lb').value) || 0) + ' lbs, ' + cname(from) + ' to ' + cname(to) + '.';
+        }
+    }
     function review() {
         var chosen = form.querySelector('#service-pick input:checked'), lab = chosen && chosen.closest('label');
         var v = function (id) { return ($(id) && $(id).value || '').trim(); };
@@ -214,6 +284,7 @@
             ['Package', [v('weight_lb') + ' lbs' + (Number(v('pieces')) > 1 ? ', ' + v('pieces') + ' packages' : ''),
                 [v('length_in'), v('width_in'), v('height_in')].filter(Boolean).length === 3 ? v('length_in') + ' x ' + v('width_in') + ' x ' + v('height_in') + ' in' : '', 'Contents: ' + v('contents')].filter(Boolean)],
             ['Delivery', lab ? [lab.dataset.name + ' (' + lab.dataset.transit + ')'] : []],
+            ['Price', lab && quote(lab.dataset.code) !== null ? [money(quote(lab.dataset.code)) + ' USD, payable by bank transfer'] : ['Confirmed by us after review']],
             ['Handover', [form.querySelector('[name=handover]:checked').closest('label').querySelector('strong').textContent]]
         ];
         var dl = $('review'); dl.innerHTML = '';
@@ -232,9 +303,9 @@
         li.addEventListener('click', function (e) { e.preventDefault(); if (i + 1 < cur) go(i + 1); });
     });
     form.addEventListener('keydown', function (e) {   // Enter moves on instead of submitting early
-        if (e.key === 'Enter' && cur < 4 && e.target.tagName !== 'TEXTAREA') { e.preventDefault(); if (valid(cur)) go(cur + 1); }
+        if (e.key === 'Enter' && cur < LAST && e.target.tagName !== 'TEXTAREA') { e.preventDefault(); if (valid(cur)) go(cur + 1); }
     });
-    form.addEventListener('submit', function (e) { if (cur < 4) { e.preventDefault(); if (valid(cur)) go(cur + 1); } });
+    form.addEventListener('submit', function (e) { if (cur < LAST) { e.preventDefault(); if (valid(cur)) go(cur + 1); } });
     form.addEventListener('input', function (e) { if (e.target.classList) { e.target.classList.remove('is-bad'); var x = e.target.parentNode.querySelector('.err.js'); if (x) x.remove(); } });
     // after a server-side error, open the step that holds the first problem
     var firstBad = form.querySelector('.is-bad, .err');

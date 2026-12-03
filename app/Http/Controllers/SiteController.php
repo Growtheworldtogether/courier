@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Charge;
 use App\Models\PaymentMethod;
+use App\Models\Rate;
 use App\Models\Service;
 use App\Models\Shipment;
 use App\Support\Countries;
 use App\Support\Mover;
 use App\Support\RoutePlanner;
 use App\Support\TrackingNumber;
+use App\Support\Zones;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -58,7 +61,7 @@ class SiteController extends Controller
         Mover::catchUp($shipment);
         $shipment->load(['serviceRow', 'events', 'stops', 'charges']);
 
-        $unpaid = $shipment->isHeld() ? $shipment->charges->where('status', 'unpaid') : collect();
+        $unpaid = ($shipment->isHeld() || $shipment->isRequest()) ? $shipment->charges->where('status', 'unpaid') : collect();
 
         return view('site.track-show', [
             's' => $shipment,
@@ -74,6 +77,9 @@ class SiteController extends Controller
         return view('site.shipping', [
             'services' => Service::active()->get(),
             'countries' => Countries::all(),
+            'rates' => Rate::query()->get()->groupBy('service_code')->map(fn ($g) => $g->mapWithKeys(fn ($r) => [$r->zone => [(float) $r->base, (float) $r->per_lb]])),
+            'zoneOf' => collect(Countries::all())->keys()->mapWithKeys(fn ($c) => [$c => Zones::ofCountry($c)]),
+            'methods' => PaymentMethod::query()->where('enabled', true)->orderBy('sort')->get(),
         ]);
     }
 
@@ -121,8 +127,14 @@ class SiteController extends Controller
             throw ValidationException::withMessages(['weight_lb' => "{$service->name} is for shipments of {$service->min_weight_lb} lbs or more."]);
         }
 
+        $price = Rate::quote($data['service'], $data['sender_country'], $data['receiver_country'], (float) $data['weight_lb'], (int) $data['pieces'],
+            isset($data['length_in']) ? (float) $data['length_in'] : null, isset($data['width_in']) ? (float) $data['width_in'] : null, isset($data['height_in']) ? (float) $data['height_in'] : null);
+        if ($price !== null && ! $request->boolean('accept')) {
+            throw ValidationException::withMessages(['accept' => 'Please confirm you understand how payment works.']);
+        }
+
         $notes = trim(implode("\n", array_filter([
-            $data['handover'] === 'pickup' ? 'Customer wants a pickup.' : 'Customer will drop off at the hub.',
+            $data['handover'] === 'pickup' ? 'Customer wants a pickup.' : 'Customer will drop off at one of our locations.',
             ! empty($data['sender_email']) ? 'Sender email: '.$data['sender_email'] : null,
             $data['notes'] ?? null,
         ])));
@@ -137,11 +149,19 @@ class SiteController extends Controller
             'source' => 'website',
         ]);
 
+        if ($price !== null) {
+            $shipment->charges()->create([
+                'type' => 'shipping',
+                'description' => Charge::TYPES['shipping'].': '.$service->name,
+                'amount' => $price,
+            ]);
+        }
+
         $shipment->events()->create([
             'occurred_at' => now(),
             'location' => RoutePlanner::HUB,
             'status' => 'requested',
-            'description' => 'Shipment request received; waiting for '.($request->input('handover') === 'pickup' ? 'pickup to be arranged' : 'drop-off at our hub'),
+            'description' => 'Shipment request received; waiting for '.($request->input('handover') === 'pickup' ? 'pickup to be arranged' : 'drop-off at one of our locations'),
             'source' => 'website',
         ]);
 

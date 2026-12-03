@@ -64,6 +64,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('settings/branding', [SettingsController::class, 'saveBranding']);
         Route::get('settings/services', [SettingsController::class, 'services'])->name('settings.services');
         Route::put('settings/services/{service}', [SettingsController::class, 'saveService'])->name('settings.services.update');
+        Route::get('settings/rates', [SettingsController::class, 'rates'])->name('settings.rates');
+        Route::post('settings/rates', [SettingsController::class, 'saveRates']);
         Route::get('settings/payments', [SettingsController::class, 'payments'])->name('settings.payments');
         Route::post('settings/payments', [SettingsController::class, 'savePayment']);
     });
