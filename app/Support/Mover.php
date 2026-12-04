@@ -19,7 +19,7 @@ class Mover
 {
     public static function catchUp(Shipment $s): int
     {
-        if (! $s->auto_advance || $s->isHeld() || $s->delivered_at || in_array($s->status, ['requested', 'cancelled'], true)) {
+        if (! $s->isShipping() || ! $s->auto_advance || $s->isHeld() || $s->delivered_at || in_array($s->status, ['requested', 'cancelled'], true)) {
             return 0;
         }
 
@@ -45,11 +45,61 @@ class Mover
         return $reached;
     }
 
+    /** A new shipment shows only "Label Created": its first stop is reached and the rest waits for start(). */
+    public static function labelCreated(Shipment $s): void
+    {
+        $first = $s->stops()->whereNull('reached_at')->first();
+        if ($first) {
+            static::reach($s, $first, now());
+        }
+        static::refreshStatus($s);
+    }
+
+    /**
+     * "Start shipping": the package is with us. It counts as picked up now, and the rest of the planned
+     * route is timed from this moment, so a label that waited for days does not rush through its stops.
+     */
+    public static function start(Shipment $s): bool
+    {
+        if ($s->isShipping() || $s->delivered_at || in_array($s->status, ['requested', 'cancelled'], true)) {
+            return false;
+        }
+
+        DB::transaction(function () use ($s) {
+            $pending = $s->stops()->whereNull('reached_at')->get();
+            $reachedFirst = $s->stops()->whereNotNull('reached_at')->orderBy('position')->first();
+            $base = $reachedFirst?->planned_at ?? $pending->first()?->planned_at ?? now();
+            $shift = (int) $base->diffInSeconds(now(), false);   // negative when the route was planned ahead of now
+            foreach ($pending as $stop) {
+                $stop->update(['planned_at' => $stop->planned_at->copy()->addSeconds($shift)]);
+            }
+            if ($s->estimated_delivery && $s->estimated_delivery->isFuture() && ($last = $s->stops()->whereNull('reached_at')->orderByDesc('position')->first())) {
+                $last->update(['planned_at' => $s->estimated_delivery]);   // a delivery date you set yourself is kept
+            }
+            $s->update(['shipped_at' => now()]);
+
+            $next = $s->stops()->whereNull('reached_at')->orderBy('position')->first();
+            if ($next && $next->status === 'picked_up') {
+                static::reach($s, $next, now());
+                static::holdIfScheduled($s, $next, now());
+            }
+        });
+
+        static::refreshStatus($s);
+
+        return true;
+    }
+
     /** Admin "move to next stop": reached now, whatever its planned time. */
     public static function advance(Shipment $s): ?ShipmentStop
     {
         if ($s->isHeld() || $s->delivered_at || in_array($s->status, ['requested', 'cancelled'], true)) {
             return null;
+        }
+        if (! $s->isShipping()) {
+            static::start($s);
+
+            return $s->stops()->whereNotNull('reached_at')->orderByDesc('position')->first();
         }
         static::catchUp($s);
 

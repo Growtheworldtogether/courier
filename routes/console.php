@@ -45,7 +45,7 @@ Artisan::command('courier:demo {--remove : Delete the demo shipments instead}', 
     }
 
     $make = function (array $data, \Carbon\Carbon $start, float $paid = 0) {
-        $s = \App\Models\Shipment::create($data + ['source' => 'demo', 'ship_date' => $start, 'billing' => 'P/P', 'pieces' => 1, 'auto_advance' => true, 'status' => 'booked']);
+        $s = \App\Models\Shipment::create($data + ['source' => 'demo', 'ship_date' => $start, 'billing' => 'P/P', 'pieces' => 1, 'auto_advance' => true, 'status' => 'booked', 'shipped_at' => $start]);
         foreach (\App\Support\RoutePlanner::draft($s->load('serviceRow'), $start) as $i => $st) {
             $s->stops()->create([...$st, 'position' => $i]);
         }
@@ -77,11 +77,23 @@ Artisan::command('courier:demo {--remove : Delete the demo shipments instead}', 
     ], now()->subHours(30), 46.75);
     \App\Support\Mover::hold($c, 'Address incomplete or incorrect', 'The street number does not match the ZIP code. Please send us the right address so we can continue. There is no charge for this.');
 
-    foreach ([['Delivered', $a], ['On its way, in customs', $b], ['On hold, no payment involved (address fix)', $c]] as [$label, $s]) {
+    // Just created: shows only "Label Created" until you press Start shipping in Admin.
+    $d = \App\Models\Shipment::create([
+        'service' => 'dom_urgent', 'sender_name' => 'Jordan Ellis', 'sender_address' => '210 Peachtree St NE', 'sender_city' => 'Atlanta', 'sender_state' => 'GA', 'sender_postcode' => '30303', 'sender_country' => 'US',
+        'receiver_name' => 'Sam Rivera', 'receiver_address' => '1200 Bay St', 'receiver_city' => 'Tampa', 'receiver_state' => 'FL', 'receiver_postcode' => '33602', 'receiver_country' => 'US',
+        'weight_lb' => 3.4, 'contents' => 'Documents', 'shipping_charge' => 42.50, 'source' => 'demo', 'ship_date' => now(), 'billing' => 'P/P', 'pieces' => 1, 'status' => 'booked',
+    ]);
+    foreach (\App\Support\RoutePlanner::draft($d->load('serviceRow'), now()) as $i => $st) {
+        $d->stops()->create([...$st, 'position' => $i]);
+    }
+    \App\Support\Mover::labelCreated($d);
+    $d->refresh();
+
+    foreach ([['Delivered', $a], ['On its way, in customs', $b], ['On hold, no payment involved (address fix)', $c], ['Label created, waiting for you to press Start shipping', $d]] as [$label, $s]) {
         $this->line(str_pad($s->tracking_number, 22).' '.str_pad($s->statusName(), 18).$label);
         $this->line('    '.url('/track/'.$s->tracking_number));
     }
     $this->info('Run "php artisan courier:demo --remove" to delete them.');
-})->purpose('Create three sample shipments (delivered, in transit, on hold) to preview the tracking page');
+})->purpose('Create four sample shipments (delivered, in transit, on hold, label created) to preview the tracking page');
 
 Schedule::command('courier:move')->everyMinute()->withoutOverlapping();

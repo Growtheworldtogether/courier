@@ -29,7 +29,7 @@ class PublicSiteTest extends TestCase
         $s = Shipment::create([
             'service' => 'intl_priority', 'sender_name' => 'Ada Obi', 'sender_address' => 'Secret Lane 7', 'sender_city' => 'Atlanta', 'sender_state' => 'GA', 'sender_country' => 'US',
             'receiver_name' => 'Hidden Person', 'receiver_address' => 'Private Road 12', 'receiver_city' => 'London', 'receiver_country' => 'GB',
-            'weight_lb' => 3, 'ship_date' => now(),
+            'weight_lb' => 3, 'ship_date' => now(), 'shipped_at' => now(),
         ]);
         foreach (RoutePlanner::draft($s->load('serviceRow')) as $i => $st) {
             $s->stops()->create([...$st, 'position' => $i]);
@@ -208,17 +208,17 @@ class PublicSiteTest extends TestCase
         $this->assertStringContainsString('Can I track several packages at once?', $html);
     }
 
-    public function test_demo_command_creates_and_removes_three_sample_shipments(): void
+    public function test_demo_command_creates_and_removes_four_sample_shipments(): void
     {
         $this->artisan('courier:demo')->assertSuccessful();
         $demo = Shipment::where('source', 'demo')->get();
-        $this->assertCount(3, $demo);
+        $this->assertCount(4, $demo);
         $this->assertEqualsCanonicalizing(['delivered', 'on_hold'], $demo->pluck('status')->intersect(['delivered', 'on_hold'])->values()->all());
         foreach ($demo as $s) {
             $this->get('/track/'.$s->tracking_number)->assertOk();
         }
         $this->artisan('courier:demo')->assertSuccessful();   // running again replaces, never piles up
-        $this->assertCount(3, Shipment::where('source', 'demo')->get());
+        $this->assertCount(4, Shipment::where('source', 'demo')->get());
         $this->artisan('courier:demo --remove')->assertSuccessful();
         $this->assertCount(0, Shipment::where('source', 'demo')->get());
     }

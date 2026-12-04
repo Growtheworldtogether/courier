@@ -25,9 +25,9 @@ class TrackingController extends Controller
         foreach (RoutePlanner::draft($shipment, now()) as $i => $stop) {
             $shipment->stops()->create([...$stop, 'position' => $i]);
         }
-        Mover::catchUp($shipment);
+        Mover::labelCreated($shipment);
 
-        return back()->with('ok', 'Request confirmed. The shipment is on its way along the planned route.');
+        return back()->with('ok', 'Request confirmed. Tracking shows Label Created. Press Start shipping when the package is with you.');
     }
 
     public function decline(Shipment $shipment)
@@ -36,6 +36,15 @@ class TrackingController extends Controller
         $shipment->update(['status' => 'cancelled', 'auto_advance' => false]);
 
         return redirect()->route('admin.shipments.index')->with('ok', 'Request '.$shipment->prettyNumber().' declined.');
+    }
+
+    public function start(Shipment $shipment)
+    {
+        $started = Mover::start($shipment);
+
+        return back()->with($started ? 'ok' : 'error', $started
+            ? 'Shipping started. The package is now picked up and the rest of the route follows its planned times.'
+            : 'This shipment cannot be started.');
     }
 
     public function advance(Shipment $shipment)

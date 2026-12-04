@@ -47,6 +47,9 @@
                         @elseif ($s->isHeld())
                             <div class="td-label td-gap">Scheduled Delivery</div>
                             <div class="td-date">Pending: we'll update this once it moves again</div>
+                        @elseif (! $s->isShipping() && ! $eta)
+                            <div class="td-label td-gap">Scheduled Delivery</div>
+                            <div class="td-date">Pending: we'll update this once your package ships</div>
                         @elseif ($eta)
                             <div class="td-label td-gap">Scheduled Delivery</div>
                             <div class="td-date">{{ $eta->isToday() ? 'Today, ' : ($eta->isTomorrow() ? 'Tomorrow, ' : $eta->format('l, ')) }}{{ $eta->format('F d') }} by {{ $eta->format('g:i A') }}</div>

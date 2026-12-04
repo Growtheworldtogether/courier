@@ -50,6 +50,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('decline', 'decline')->name('decline');
             Route::post('advance', 'advance')->name('advance');
             Route::post('auto', 'auto')->name('auto');
+            Route::post('start', 'start')->name('start');
             Route::post('hold', 'hold')->name('hold');
             Route::post('resume', 'resume')->name('resume');
             Route::post('events', 'storeEvent')->name('events.store');

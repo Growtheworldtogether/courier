@@ -120,7 +120,7 @@ class SiteController extends Controller
             'unpaid' => $unpaid,
             'methods' => $unpaid->isNotEmpty() ? PaymentMethod::query()->where('enabled', true)->orderBy('sort')->get() : collect(),
             'step' => static::progressStep($shipment),
-            'eta' => $shipment->delivered_at ? null : $shipment->localTime($shipment->stops->last()?->planned_at),
+            'eta' => $shipment->delivered_at ? null : $shipment->localTime($shipment->isShipping() ? $shipment->stops->last()?->planned_at : $shipment->estimated_delivery),
         ]);
     }
 

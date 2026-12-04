@@ -104,14 +104,30 @@ class AdminShipmentTest extends TestCase
         $this->assertTrue($s->stops()->where('description', 'Arrived in United Kingdom')->exists());
     }
 
-    public function test_route_moves_on_its_own_as_time_passes(): void
+    public function test_a_new_label_waits_until_start_shipping_then_the_route_moves_on_its_own(): void
     {
         $s = $this->create();
+        $this->assertSame('booked', $s->status);
         $this->assertSame(1, $s->events()->count());
+        $this->assertNull($s->shipped_at);
 
+        // Days pass, but nothing moves while it is only a label.
         $this->travel(4)->days();
-        $this->get("/admin/shipments/{$s->tracking_number}")->assertOk();
+        $this->get("/admin/shipments/{$s->tracking_number}")->assertOk()->assertSee('Start shipping');
+        $this->get('/track/'.$s->tracking_number)->assertOk()->assertSee('Label Created')->assertSee('once your package ships');
+        $this->assertSame(1, $s->events()->count());
+        $this->assertSame('booked', $s->fresh()->status);
 
+        // Start shipping: it is picked up now, and the rest is timed from this moment.
+        $this->post("/admin/shipments/{$s->tracking_number}/start")->assertRedirect();
+        $s->refresh();
+        $this->assertNotNull($s->shipped_at);
+        $this->assertSame('picked_up', $s->status);
+        $this->assertSame(2, $s->events()->count());
+        $this->assertTrue($s->stops()->whereNull('reached_at')->get()->every(fn ($st) => $st->planned_at->greaterThan(now())));
+
+        $this->travel(5)->days();
+        $this->get("/admin/shipments/{$s->tracking_number}")->assertOk();
         $s->refresh();
         $this->assertSame('delivered', $s->status);
         $this->assertNotNull($s->delivered_at);
@@ -245,6 +261,7 @@ class AdminShipmentTest extends TestCase
     public function test_a_hold_set_up_in_advance_starts_when_that_stop_is_reached(): void
     {
         $s = $this->create(['service' => 'dom_budget']);
+        $s->update(['shipped_at' => now()->subDays(3)]);
         $this->actingAs($this->admin());
         $s->stops()->delete();
         $s->events()->delete();

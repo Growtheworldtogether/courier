@@ -44,6 +44,7 @@ class Shipment extends Model
             'estimated_delivery' => 'datetime',
             'held_at' => 'datetime',
             'delivered_at' => 'datetime',
+            'shipped_at' => 'datetime',
             'auto_advance' => 'boolean',
             'weight_lb' => 'decimal:2',
             'declared_value' => 'decimal:2',
@@ -86,6 +87,12 @@ class Shipment extends Model
     public function statusName(): string
     {
         return self::STATUSES[$this->status] ?? ucfirst(str_replace('_', ' ', $this->status));
+    }
+
+    /** False while the shipment only shows "Label Created", before you press Start shipping. */
+    public function isShipping(): bool
+    {
+        return $this->shipped_at !== null;
     }
 
     public function isHeld(): bool

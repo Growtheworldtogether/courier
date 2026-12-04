@@ -74,10 +74,10 @@ class ShipmentController extends Controller
             return $shipment;
         });
 
-        Mover::catchUp($shipment);
+        Mover::labelCreated($shipment);
 
         return redirect()->route('admin.shipments.show', $shipment)
-            ->with('ok', 'Shipment created: '.$shipment->prettyNumber());
+            ->with('ok', 'Shipment created: '.$shipment->prettyNumber().'. Tracking shows Label Created. Press Start shipping when the package is with you.');
     }
 
     public function show(Shipment $shipment)

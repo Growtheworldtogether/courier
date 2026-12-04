@@ -69,6 +69,16 @@
     </div>
 @endif
 
+@if (! $s->isRequest() && ! $s->isShipping() && ! $s->delivered_at && $s->status !== 'cancelled')
+    <div class="hold-box" style="margin-bottom: 18px; background: #eef4ff; border-color: #c7d7fe">
+        <h2 style="color: #1d4ed8">Label created, not shipped yet</h2>
+        <p style="margin-top: 6px">The tracking page shows <strong>Label Created</strong> with the shipment details, and nothing moves. When the package is with you, press Start shipping: it counts as picked up, and the rest of the route follows its planned times from that moment. You can still edit the route and set up holds before you start.</p>
+        <div class="btn-row" style="margin-top: 14px">
+            <form method="post" action="{{ route('admin.shipments.start', $s) }}">@csrf<button class="btn btn-primary" type="submit">Start shipping</button></form>
+        </div>
+    </div>
+@endif
+
 <div class="grid-2 controls-first">
     <div class="stack">
         {{-- Tracking history --}}
