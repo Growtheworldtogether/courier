@@ -3,12 +3,17 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\ChargeController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\SystemController;
+use App\Http\Controllers\SetupController;
 use App\Http\Controllers\Admin\ShipmentController;
 use App\Http\Controllers\Admin\TrackingController;
 use App\Http\Controllers\SiteController;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+
+Route::get('/setup/{step?}', [SetupController::class, 'show'])->name('setup');
+Route::post('/setup/{step}', [SetupController::class, 'save'])->name('setup.save');
 
 Route::get('/', [SiteController::class, 'home'])->name('home');
 Route::get('/shipping', [SiteController::class, 'shipping'])->name('shipping');
@@ -74,6 +79,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('settings/rates', [SettingsController::class, 'saveRates']);
         Route::post('settings/rates/sources', [SettingsController::class, 'saveRateSources'])->name('settings.rates.sources');
         Route::post('settings/rates/import', [SettingsController::class, 'importRates'])->name('settings.rates.import');
+        Route::get('system', [SystemController::class, 'show'])->name('system');
+        Route::post('system/check', [SystemController::class, 'check'])->middleware('throttle:10,1')->name('system.check');
+        Route::post('system/update', [SystemController::class, 'install'])->middleware('throttle:5,1')->name('system.update');
+        Route::get('system/progress', [SystemController::class, 'progress'])->name('system.progress');
+        Route::post('system/restore', [SystemController::class, 'restore'])->middleware('throttle:5,1')->name('system.restore');
+        Route::post('system/cancel', [SystemController::class, 'cancel'])->name('system.cancel');
+
         Route::get('settings/payments', [SettingsController::class, 'payments'])->name('settings.payments');
         Route::post('settings/payments', [SettingsController::class, 'savePayment']);
     });

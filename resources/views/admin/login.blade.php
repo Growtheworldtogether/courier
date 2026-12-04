@@ -17,6 +17,7 @@
         </div>
         <h2 style="margin-bottom: 4px">Admin login</h2>
         <p class="muted small" style="margin: 0 0 20px">Manage shipments, tracking and settings.</p>
+        @if (session('ok'))<div class="flash flash-ok" role="status" style="margin-bottom: 16px">{{ session('ok') }}</div>@endif
         <div class="field">
             <label for="email">Email</label>
             <input class="input" id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username">

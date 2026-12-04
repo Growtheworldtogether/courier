@@ -12,6 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prependToGroup('web', \App\Http\Middleware\RequireSetup::class);
+        $middleware->preventRequestsDuringMaintenance(except: ['admin/system', 'admin/system/*', 'admin/login']);
         $middleware->alias(['admin' => \App\Http\Middleware\EnsureAdmin::class]);
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
     })

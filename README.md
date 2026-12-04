@@ -44,3 +44,10 @@ Shipments move whenever their page or the tracking page is opened, so no cron jo
 ```sh
 php vendor/bin/phpunit
 ```
+
+## Setup wizard and updates
+
+- A new copy of the site has no `.env` or database. Open it in a browser and it leads to `/setup`: owner key (a code in `storage/app/install-key.txt`, not needed on the server itself), server check, business details, database, email, first administrator, install. `/setup` is gone once it finishes.
+- A site that already has an account is treated as installed.
+- Admin, System shows the installed version and installs updates from the GitHub Releases page (`UPDATE_REPO`, default `Growtheworldtogether/courier`; `UPDATE_TOKEN` only for a private repository). Settings, uploads and the database are never touched, changed files are backed up first, and the last update can be undone.
+- To publish a version: GitHub, Actions, Build release zip, Run workflow. It makes `courier-release.zip` (domain points at `public/`) and `courier-release-public_html.zip` (shared hosting with `public_html`).
