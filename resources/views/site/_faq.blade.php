@@ -10,7 +10,7 @@
         ['What can\'t I ship?', 'Some items cannot be shipped, such as loose batteries, aerosols and anything flammable. If you are not sure about an item, ask us before you book.'],
         ['How long will delivery take?', 'Each service shows its delivery time. Times count from when we receive your package, and customs can add time on international shipments.'],
         ['What does On Hold mean?', 'We pause a shipment when we need something from you. Your tracking page shows the reason and what to do next.'],
-        ['Where do I find my tracking number?', 'On your receipt and under the barcode on your label: two letters followed by 16 numbers or letters. Scanning the QR code on the label opens your tracking page directly.'],
+        ['Where do I find my tracking number?', 'On your receipt and under the barcode on your label: a short code followed by 16 numbers or letters. Scanning the QR code on the label opens your tracking page directly.'],
         ['Can I track several packages at once?', 'Yes. Open Tracking, enter up to 25 tracking numbers, one per line, and you see the latest update for each.'],
     ];
 @endphp

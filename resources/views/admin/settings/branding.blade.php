@@ -101,10 +101,10 @@
                 <legend>Tracking numbers</legend>
                 <div class="field" style="margin-bottom: 6px">
                     <label for="tracking_prefix">Prefix</label>
-                    <input class="input mono" id="tracking_prefix" name="tracking_prefix" maxlength="2" value="{{ old('tracking_prefix', $b['tracking_prefix']) }}" required style="width: 90px; text-transform: uppercase; font-size: 16px">
+                    <input class="input mono" id="tracking_prefix" name="tracking_prefix" maxlength="5" value="{{ old('tracking_prefix', $b['tracking_prefix']) }}" required style="width: 90px; text-transform: uppercase; font-size: 16px">
                     @error('tracking_prefix')<div class="err">{{ $message }}</div>@enderror
                 </div>
-                <div class="hint">Two letters, followed by 16 characters, e.g. <span class="mono">{{ $b['tracking_prefix'] }}K4829173M5021837</span>. Changing it only affects new shipments.</div>
+                <div class="hint">2 to 5 letters or numbers (for example GW, 1Z or GW7), followed by 16 characters, e.g. <span class="mono">{{ $b['tracking_prefix'] }}K4829173M5021837</span>. Changing it only affects new shipments.</div>
             </fieldset>
         </div></div>
         <button class="btn btn-primary" type="submit" style="height: 42px">Save branding</button>

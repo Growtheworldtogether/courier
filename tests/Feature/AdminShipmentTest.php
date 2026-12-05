@@ -318,7 +318,7 @@ class AdminShipmentTest extends TestCase
         $this->assertSame('PE', Setting::get('tracking_prefix'));
         $this->get('/brand/logo')->assertOk()->assertHeader('content-type', 'image/png');
 
-        $this->post('/admin/settings/branding', ['brand_name' => 'X', 'brand_legal_name' => 'X', 'brand_color' => 'red', 'brand_accent' => '#abcdef', 'tracking_prefix' => 'P1'])
+        $this->post('/admin/settings/branding', ['brand_name' => 'X', 'brand_legal_name' => 'X', 'brand_color' => 'red', 'brand_accent' => '#abcdef', 'tracking_prefix' => 'P'])
             ->assertSessionHasErrors(['brand_color', 'tracking_prefix']);
         $this->post('/admin/settings/branding', ['brand_name' => 'X', 'brand_legal_name' => 'X', 'brand_color' => '#000000', 'brand_accent' => '#abcdef', 'tracking_prefix' => 'PE', 'logo' => UploadedFile::fake()->create('x.svg', 5, 'image/svg+xml')])
             ->assertSessionHasErrors('logo');

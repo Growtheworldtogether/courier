@@ -104,8 +104,8 @@ class SetupController extends Controller
             'address' => ['nullable', 'string', 'max:200'],
             'hours' => ['nullable', 'string', 'max:160'],
             'brand_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'], 'brand_accent' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
-            'tracking_prefix' => ['required', 'regex:/^[A-Za-z]{2}$/'],
-        ], ['phone.regex' => 'Enter a phone number using digits, spaces, dashes or parentheses.', 'brand_color.regex' => 'Enter the main colour as a hex value such as #351c15.', 'brand_accent.regex' => 'Enter the accent colour as a hex value such as #ffb500.', 'tracking_prefix.regex' => 'The prefix must be exactly two letters.']);
+            'tracking_prefix' => ['required', 'regex:/^[A-Za-z0-9]{2,5}$/'],
+        ], ['phone.regex' => 'Enter a phone number using digits, spaces, dashes or parentheses.', 'brand_color.regex' => 'Enter the main colour as a hex value such as #351c15.', 'brand_accent.regex' => 'Enter the accent colour as a hex value such as #ffb500.', 'tracking_prefix.regex' => 'The prefix must be 2 to 5 letters or numbers, with no spaces.']);
         $v['tracking_prefix'] = TrackingNumber::cleanPrefix($v['tracking_prefix']);
         $request->session()->put('setup.url', rtrim($v['url'], '/'));
         $request->session()->put('setup.business', collect($v)->except(['url'])->all());

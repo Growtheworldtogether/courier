@@ -23,7 +23,7 @@
         <div class="help-card" id="safe" hidden>
             @include('site._icon', ['name' => 'box'])
             <h2>Where Is My Tracking Number?</h2>
-            <p>It's on your receipt and under the barcode on your label: two letters followed by 16 numbers or letters. Scanning the QR code on the label opens your tracking page directly.</p>
+            <p>It's on your receipt and under the barcode on your label: a short code followed by 16 numbers or letters. Scanning the QR code on the label opens your tracking page directly.</p>
         </div>
 
         <h2 class="recent-title"><span>Recently Tracked</span></h2>

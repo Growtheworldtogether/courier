@@ -57,7 +57,7 @@ class SiteController extends Controller
             return view('site.track', ['input' => $input, 'problem' => 'You can track up to 25 numbers at a time.']);
         }
         if (count($lines) < 2) {
-            return view('site.track', ['input' => $input, 'problem' => 'That doesn\'t look like a tracking number. It is two letters followed by 16 numbers or letters.']);
+            return view('site.track', ['input' => $input, 'problem' => 'That doesn\'t look like a tracking number. It starts with a short code, then 16 numbers or letters.']);
         }
 
         $rows = [];

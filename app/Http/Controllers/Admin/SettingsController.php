@@ -40,10 +40,10 @@ class SettingsController extends Controller
             'social_x' => ['nullable', 'url', 'max:200'],
             'social_linkedin' => ['nullable', 'url', 'max:200'],
             'social_youtube' => ['nullable', 'url', 'max:200'],
-            'tracking_prefix' => ['required', 'regex:/^[A-Za-z]{2}$/'],
+            'tracking_prefix' => ['required', 'regex:/^[A-Za-z0-9]{2,5}$/'],
             'logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg', 'max:1024', 'dimensions:max_width=3000,max_height=3000'],
             'remove_logo' => ['nullable', 'boolean'],
-        ], ['tracking_prefix.regex' => 'The prefix must be exactly two letters.']);
+        ], ['tracking_prefix.regex' => 'The prefix must be 2 to 5 letters or numbers, with no spaces.']);
 
         $data['tracking_prefix'] = TrackingNumber::cleanPrefix($data['tracking_prefix']);
         $old = Setting::get('brand_logo');

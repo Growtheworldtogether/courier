@@ -32,9 +32,17 @@ class TrackingNumberTest extends TestCase
     {
         $this->assertSame('GWK48291M650218374', TrackingNumber::normalise(' gw k482 91m6-5021 8374 '));
         $this->assertNull(TrackingNumber::normalise('GW123'));
-        $this->assertNull(TrackingNumber::normalise("GW<script>4829173650218"));
+        $this->assertNull(TrackingNumber::normalise('GWK4829173650218374582'));
         $this->assertSame('GW K482 91M6 5021 8374', TrackingNumber::pretty('GWK48291M650218374'));
         $this->assertSame('ZX', TrackingNumber::cleanPrefix('zx'));
-        $this->assertSame('GW', TrackingNumber::cleanPrefix('Z9'));
+        $this->assertSame('Z9', TrackingNumber::cleanPrefix('z9'));
+        $this->assertSame('GW7', TrackingNumber::cleanPrefix('gw-7'));
+        $this->assertSame('GW', TrackingNumber::cleanPrefix('X'));
+        $this->assertSame('GW', TrackingNumber::cleanPrefix('ABCDEFG'));
+        $n = 'GW7'.TrackingNumber::body();
+        $this->assertSame(19, strlen($n));
+        $this->assertSame($n, TrackingNumber::normalise(strtolower($n)));
+        $this->assertStringStartsWith('GW7 ', TrackingNumber::pretty($n));
+        $this->assertSame('GW K482 9173 M502 1837', TrackingNumber::pretty('GWK4829173M5021837'));
     }
 }

@@ -93,7 +93,8 @@ class SetupWizardTest extends TestCase
         $good = ['name' => 'Harbor Express', 'legal_name' => 'Harbor Express LLC', 'url' => 'https://www.harbor.example', 'email' => 'hello@harbor.example',
             'brand_color' => '#351c15', 'brand_accent' => '#ffb500', 'tracking_prefix' => 'hx'];
 
-        $this->post('/setup/business', [...$good, 'tracking_prefix' => 'H1'])->assertSessionHasErrors('tracking_prefix');
+        $this->post('/setup/business', [...$good, 'tracking_prefix' => 'H'])->assertSessionHasErrors('tracking_prefix');
+        $this->post('/setup/business', [...$good, 'tracking_prefix' => 'H1 2'])->assertSessionHasErrors('tracking_prefix');
         $this->post('/setup/business', [...$good, 'brand_color' => 'brown'])->assertSessionHasErrors('brand_color');
         $this->post('/setup/business', [...$good, 'url' => 'not a url'])->assertSessionHasErrors('url');
         $this->post('/setup/business', $good)->assertRedirect('/setup/database');

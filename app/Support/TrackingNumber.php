@@ -7,7 +7,7 @@ use App\Models\Shipment;
 use Illuminate\Support\Str;
 
 /**
- * Prefix (2 letters, set in admin) + 16 characters.
+ * Prefix (2 to 5 letters or numbers, set in admin) + 16 characters.
  * About half the numbers are all digits; the rest carry two letters:
  * one right after the prefix, one near the middle (7th-10th of the 16).
  */
@@ -25,9 +25,9 @@ class TrackingNumber
 
     public static function cleanPrefix(string $prefix): string
     {
-        $p = strtoupper(preg_replace('/[^A-Za-z]/', '', $prefix));
+        $p = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $prefix));
 
-        return strlen($p) === 2 ? $p : 'GW';
+        return strlen($p) >= 2 && strlen($p) <= 5 ? $p : 'GW';
     }
 
     public static function make(?string $prefix = null): string
@@ -60,17 +60,19 @@ class TrackingNumber
         return implode('', $chars);
     }
 
-    /** Shape check for the public tracking box: two letters, then 16 digits or letters. */
+    /** Shape check for the public tracking box: a 2 to 5 character prefix, then 16 digits or letters. */
     public static function normalise(string $input): ?string
     {
         $n = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $input));
 
-        return preg_match('/^[A-Z]{2}[A-Z0-9]{16}$/', $n) ? $n : null;
+        return preg_match('/^[A-Z0-9]{18,21}$/', $n) ? $n : null;
     }
 
     /** Groups for printing: GW K482 9173 M502 1837 */
     public static function pretty(string $number): string
     {
-        return substr($number, 0, 2).' '.trim(chunk_split(substr($number, 2), 4, ' '));
+        $cut = max(2, strlen($number) - self::LENGTH);
+
+        return substr($number, 0, $cut).' '.trim(chunk_split(substr($number, $cut), 4, ' '));
     }
 }

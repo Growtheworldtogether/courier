@@ -12,6 +12,6 @@
     <label class="wide">Hours (optional)<input name="hours" value="{{ $v('hours', $defaults['brand_hours']) }}" maxlength="160">@error('hours')<span class="err">{{ $message }}</span>@enderror</label>
     <label>Main colour<input type="color" name="brand_color" value="{{ $v('brand_color', $defaults['brand_color']) }}" required>@error('brand_color')<span class="err">{{ $message }}</span>@enderror</label>
     <label>Accent colour<input type="color" name="brand_accent" value="{{ $v('brand_accent', $defaults['brand_accent']) }}" required>@error('brand_accent')<span class="err">{{ $message }}</span>@enderror</label>
-    <label>Tracking number prefix<input name="tracking_prefix" value="{{ $v('tracking_prefix', $defaults['tracking_prefix']) }}" required maxlength="2" style="text-transform:uppercase"><small>Two letters that start every tracking number.</small>@error('tracking_prefix')<span class="err">{{ $message }}</span>@enderror</label>
+    <label>Tracking number prefix<input name="tracking_prefix" value="{{ $v('tracking_prefix', $defaults['tracking_prefix']) }}" required maxlength="5" style="width:100px;text-transform:uppercase"><small>2 to 5 letters or numbers that start every tracking number, such as GW, 1Z or GW7.</small>@error('tracking_prefix')<span class="err">{{ $message }}</span>@enderror</label>
 </div>
 <div class="actions"><button class="btn">Continue</button><a class="btn ghost" href="{{ route('setup', 'check') }}">Back</a></div>
