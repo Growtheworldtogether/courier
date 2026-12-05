@@ -50,6 +50,9 @@ $skipFiles = [
     '#^storage/logs/.+\.log$#', '#^storage/framework/(sessions|views)/(?!\.gitignore$)#',
     '#^storage/app/(installed\.lock|install-key\.txt)$#', '#^bootstrap/cache/(?!\.gitignore$).+\.php$#',
     '#(^|/)(Thumbs\.db|\.DS_Store)$#', '#^\.phpunit#', '#^phpunit\.xml$#', '#^version\.json$#',
+    // Build tools and package leftovers a live site never reads.
+    '#^(package(-lock)?\.json|vite\.config\.js|\.npmrc|\.gitattributes|\.editorconfig|README\.md)$#',
+    '#^vendor/.+/(tests?|Tests?|docs?|\.github)/#i', '#^vendor/.+/(phpunit\.xml(\.dist)?|\.gitattributes|\.gitignore|CHANGELOG[^/]*|UPGRADE[^/]*|README[^/]*)$#i',
 ];
 
 // The version this package is, read by Admin, System to offer and install updates.
