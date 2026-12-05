@@ -18,7 +18,7 @@
                                             </dl>
                                         </div>
                                     @empty
-                                        <p>To pay, @if ($brand['brand_phone'])call us on {{ $brand['brand_phone'] }} @else contact us @endif and quote your invoice number.</p>
+                                        <p>To pay, contact us @if ($brand['brand_email'])at <a href="mailto:{{ $brand['brand_email'] }}">{{ $brand['brand_email'] }}</a>@if ($brand['brand_phone']) or on {{ $brand['brand_phone'] }}@endif @elseif ($brand['brand_phone'])on {{ $brand['brand_phone'] }} @endif and tell us your invoice number.</p>
                                     @endforelse
                                     <p style="font-size: 14.5px">{{ $s->isRequest() ? 'Your shipment is confirmed and starts moving' : 'Your package moves again' }} once your payment reaches us.</p>
                                 @endif

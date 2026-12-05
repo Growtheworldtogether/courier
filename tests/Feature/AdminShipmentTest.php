@@ -185,6 +185,8 @@ class AdminShipmentTest extends TestCase
         $this->post("/admin/shipments/{$s->tracking_number}/charges", ['type' => 'gift_card', 'amount' => '10'])->assertSessionHasErrors('type');
 
         $charge = Charge::firstOrFail();
+        \App\Models\Setting::put(['brand_email' => 'help@courier.example']);
+        $this->get('/track/'.$s->tracking_number)->assertOk()->assertSee('To pay, contact us at')->assertSee('help@courier.example')->assertSee('tell us your invoice number')->assertDontSee('quote your invoice');
         $this->assertMatchesRegularExpression('/^INV-\d{6}-[A-F0-9]{5}$/', $charge->number);
         $this->assertSame('Import duties and taxes', $charge->description);
 
